@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catalogo - Raices Artesanales</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="topbar-sesion">
+    <div>🌎 <strong>Raices Artesanales v2.5</strong></div>
+    <div class="topbar-links">
+      <a href="ayuda.html">📘 Manual</a>
+      <a href="admin.html" id="linkCMS" style="display:none;">⚙️ Panel CMS</a>
+      <span id="infoUsuarioTop"></span>
+    </div>
+  </div>
+
+  <div class="header-interno">
+    <a href="index.html" class="marca-mini">
+      <div class="mini-slot">
+        <img src="logo-cruz.jpg" alt="Logo" onerror="this.style.display='none'">
+      </div>
+      <span>Raices Artesanales</span>
+    </a>
+    <nav class="nav-interno">
+      <a href="index.html">inicio</a>
+      <a href="catalogo.html" class="activo">catalogo</a>
+      <a href="artesanos.html">artesanos</a>
+      <a href="explora.html">explora</a>
+      <a href="carrito.html">carrito (<span id="contador">0</span>)</a>
+      <a href="pedido.html">pedido</a>
+      <a href="contacto.html">contacto</a>
+    </nav>
+  </div>
+
+  <main>
+    <h1 class="titulo-pagina">Catalogo</h1>
+
+    <div class="filtros-barra">
+      <input type="text" id="busqueda" placeholder="🔍 Buscar artesanía..." onkeyup="filtrarTodo()">
+      <select id="filtroPais" onchange="filtrarTodo()">
+        <option value="todos">🌍 Todos los países</option>
+        <option value="colombia">🇨🇴 Colombia</option>
+        <option value="italia">🇮🇹 Italia</option>
+        <option value="mexico">🇲🇽 México</option>
+        <option value="peru">🇵🇪 Perú</option>
+        <option value="japon">🇯🇵 Japón</option>
+        <option value="india">🇮🇳 India</option>
+      </select>
+    </div>
+
+    <div class="galeria-catalogo" id="contenedorGaleria">
+
+      <!-- 1. SOMBRERO VUELTIAO -->
+      <div class="producto-card" data-pais="colombia" data-clave="001">
+        <div class="espacio-imagen">
+          <span class="badge-pais-color">🇨🇴 Colombia</span>
+          <img src="Top Style Colombian Vueltiao Hat, Sombrero Colombiano, Sombrero Vueltiado Colores 2025.jpg" alt="Sombrero Vueltiao colombiano" onerror="this.style.display='none'">
+          <div class="placeholder-texto"><span>🖼️</span>Espacio imagen:<br>img/sombrero.jpg</div>
+        </div>
+        <div class="producto-info">
+          <div>
+            <h3>Sombrero Vueltiao</h3>
+            <p class="producto-meta">
+              <strong>País:</strong> Colombia<br>
+              <strong>Artesano:</strong> Artesanos de la región Caribe colombiana<br>
+              <strong>Descripción:</strong> Sombrero tradicional tejido con fibras naturales y patrones circulares de colores. Es un símbolo cultural de Colombia.
+            </p>
+          </div>
+          <div>
+            <span class="producto-precio">Precio: $850 MXN</span>
+            <span class="producto-clave">Clave: 001</span>
+            <button style="width:100%;" onclick="agregarCarrito('Sombrero Vueltiao', 850, '001')">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. JARRÓN DE VIDRIO MURRINA -->
+      <div class="producto-card" data-pais="italia" data-clave="002">
+        <div class="espacio-imagen">
+          <span class="badge-pais-color">🇮🇹 Italia</span>
+          <img src="Page non trouvée - Photos Daily Magazine _ Discover inspiration &amp; beautiful images every day.jpg" alt="Jarrón de vidrio decorado" onerror="this.style.display='none'">
+          <div class="placeholder-texto"><span>🖼️</span>Espacio imagen:<br>img/jarron.jpg</div>
+        </div>
+        <div class="producto-info">
+          <div>
+            <h3>Jarrón de Vidrio Murrina</h3>
+            <p class="producto-meta">
+              <strong>País:</strong> Italia<br>
+              <strong>Artesano:</strong> Maestro vidriero de Murano<br>
+              <strong>Descripción:</strong> Jarrón decorativo elaborado con la técnica de vidrio soplado y mosaicos de colores característicos de Murano.
+            </p>
+          </div>
+          <div>
+            <span class="producto-precio">Precio: $2,500 MXN</span>
+            <span class="producto-clave">Clave: 002</span>
+            <button style="width:100%;" onclick="agregarCarrito('Jarrón de Vidrio Murrina', 2500, '002')">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. MUÑECA TRADICIONAL -->
+      <div class="producto-card" data-pais="mexico" data-clave="003">
+        <div class="espacio-imagen">
+          <span class="badge-pais-color">🇲🇽 México</span>
+          <img src="Mercado Libre.jpg" alt="Muñeca tradicional mexicana" onerror="this.style.display='none'">
+          <div class="placeholder-texto"><span>🖼️</span>Espacio imagen:<br>img/muneca.jpg</div>
+        </div>
+        <div class="producto-info">
+          <div>
+            <h3>Muñeca Tradicional</h3>
+            <p class="producto-meta">
+              <strong>País:</strong> México<br>
+              <strong>Artesano:</strong> Artesanas indígenas mexicanas<br>
+              <strong>Descripción:</strong> Muñeca de tela con vestimenta tradicional y listones coloridos, representativa de la cultura popular mexicana.
+            </p>
+          </div>
+          <div>
+            <span class="producto-precio">Precio: $350 MXN</span>
+            <span class="producto-clave">Clave: 003</span>
+            <button style="width:100%;" onclick="agregarCarrito('Muñeca Tradicional', 350, '003')">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. TOCADO TRADICIONAL ANDINO -->
+      <div class="producto-card" data-pais="peru" data-clave="004">
+        <div class="espacio-imagen">
+          <span class="badge-pais-color">🇵🇪 Perú</span>
+          <img src="🇲🇦 Sabniya Headdress Scarf , Headband amazigh Ait Atta.jpg" alt="Tocado textil tradicional" onerror="this.style.display='none'">
+          <div class="placeholder-texto"><span>🖼️</span>Espacio imagen:<br>img/tocado.jpg</div>
+        </div>
+        <div class="producto-info">
+          <div>
+            <h3>Tocado Tradicional Andino</h3>
+            <p class="producto-meta">
+              <strong>País:</strong> Perú<br>
+              <strong>Artesano:</strong> Artesanos textiles andinos<br>
+              <strong>Descripción:</strong> Accesorio textil decorado con bordados, cuentas y flecos de colores utilizado en celebraciones tradicionales.
+            </p>
+          </div>
+          <div>
+            <span class="producto-precio">Precio: $900 MXN aprox.</span>
+            <span class="producto-clave">Clave: 004</span>
+            <button style="width:100%;" onclick="agregarCarrito('Tocado Tradicional Andino', 900, '004')">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. SAMURÁI ORIGAMI -->
+      <div class="producto-card" data-pais="japon" data-clave="005">
+        <div class="espacio-imagen">
+          <span class="badge-pais-color">🇯🇵 Japón</span>
+          <img src="kirigami samurai.jpg" alt="Figura samurái de papel" onerror="this.style.display='none'">
+          <div class="placeholder-texto"><span>🖼️</span>Espacio imagen:<br>img/samurai.jpg</div>
+        </div>
+        <div class="producto-info">
+          <div>
+            <h3>Figura Samurái en Papel</h3>
+            <p class="producto-meta">
+              <strong>País:</strong> Japón<br>
+              <strong>Artesano:</strong> Maestros plegadores de Kioto<br>
+              <strong>Descripción:</strong> Figura samurái elaborada a mano con papel tradicional japonés doblado con precisión artesanal.
+            </p>
+          </div>
+          <div>
+            <span class="producto-precio">Precio: $620 MXN</span>
+            <span class="producto-clave">Clave: 005</span>
+            <button style="width:100%;" onclick="agregarCarrito('Figura Samurái en Papel', 620, '005')">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. MÁSCARA TRADICIONAL INDIA -->
+      <div class="producto-card" data-pais="india" data-clave="006">
+        <div class="espacio-imagen">
+          <span class="badge-pais-color">🇮🇳 India</span>
+          <img src="Explore Indian Art &amp; Antiques From Phillips Antiques_ Latest Arrivals.jpg" alt="Máscara tradicional de India" onerror="this.style.display='none'">
+          <div class="placeholder-texto"><span>🖼️</span>Espacio imagen:<br>img/mascara.jpg</div>
+        </div>
+        <div class="producto-info">
+          <div>
+            <h3>Máscara Tradicional Chhau</h3>
+            <p class="producto-meta">
+              <strong>País:</strong> India<br>
+              <strong>Artesano:</strong> Artesanos de Purulia, India<br>
+              <strong>Descripción:</strong> Máscara ceremonial pintada a mano con pigmentos naturales y detalles dorados tradicionales.
+            </p>
+          </div>
+          <div>
+            <span class="producto-precio">Precio: $780 MXN</span>
+            <span class="producto-clave">Clave: 006</span>
+            <button style="width:100%;" onclick="agregarCarrito('Máscara Tradicional Chhau', 780, '006')">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. MOLCAJETE DE PIEDRA -->
+      <div class="producto-card" data-pais="mexico" data-clave="007">
+        <div class="espacio-imagen">
+          <span class="badge-pais-color">🇲🇽 México</span>
+          <img src="Molcajete-Antonela.jpg" alt="Molcajete tallado en piedra" onerror="this.style.display='none'">
+          <div class="placeholder-texto"><span>🖼️</span>Espacio imagen:<br>img/molcajete.jpg</div>
+        </div>
+        <div class="producto-info">
+          <div>
+            <h3>Molcajete Tallado en Piedra</h3>
+            <p class="producto-meta">
+              <strong>País:</strong> México<br>
+              <strong>Artesano:</strong> Canteros de Comonfort, Guanajuato<br>
+              <strong>Descripción:</strong> Molcajete de piedra volcánica tallado a cincel en forma de cerdito con su tejolote.
+            </p>
+          </div>
+          <div>
+            <span class="producto-precio">Precio: $690 MXN</span>
+            <span class="producto-clave">Clave: 007</span>
+            <button style="width:100%;" onclick="agregarCarrito('Molcajete Tallado en Piedra', 690, '007')">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. ALEBRIJE MEXICANO -->
+      <div class="producto-card" data-pais="mexico" data-clave="008">
+        <div class="espacio-imagen">
+          <span class="badge-pais-color">🇲🇽 México</span>
+          <img src="Handmade Ceramic Figurine, 'Aqua Pucara Bull' (Peru) - Overstock - 13574156.jpg" alt="Figura artesanal de animal decorada" onerror="this.style.display='none'">
+          <div class="placeholder-texto"><span>🖼️</span>Espacio imagen:<br>img/alebrije.jpg</div>
+        </div>
+        <div class="producto-info">
+          <div>
+            <h3>Alebrije Mexicano</h3>
+            <p class="producto-meta">
+              <strong>País:</strong> México<br>
+              <strong>Artesano:</strong> José Martínez (Oaxaca, México)<br>
+              <strong>Descripción:</strong> Figura tallada en madera de copal y pintada punto por punto con colores vibrantes.
+            </p>
+          </div>
+          <div>
+            <span class="producto-precio">Precio: $650 MXN</span>
+            <span class="producto-clave">Clave: 008</span>
+            <button style="width:100%;" onclick="agregarCarrito('Alebrije Mexicano', 650, '008')">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="toast"></div>
+  <footer>© 2026 Raices Artesanales v2.5 | contacto@artesdelmundo.com</footer>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seguimiento de Pedido - Raices Artesanales</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="header-interno">
+    <a href="index.html" class="marca-mini">
+      <img src="descargar (6)-Photoroom.jpg" alt="Logo">
+      <span>Raices Artesanales</span>
+    </a>
+    <nav class="nav-interno">
+      <a href="index.html">inicio</a>
+      <a href="catalogo.html">catalogo</a>
+      <a href="artesanos.html">artesanos</a>
+      <a href="explora.html">explora</a>
+      <a href="carrito.html">carrito (<span id="contador">0</span>)</a>
+      <a href="pedido.html" class="activo">pedido</a>
+      <a href="contacto.html">contacto</a>
+    </nav>
+  </div>
+
+  <main class="pedido-main">
+    <h1 class="titulo-pagina">Seguimiento de pedido</h1>
+    <p class="pedido-intro">Aquí verás el avance de tu compra más reciente.</p>
+    <p id="mensajeBusqueda" class="mensaje-busqueda" role="status" aria-live="polite">
+      Tus pedidos de demostración se guardan en este navegador.
+    </p>
+
+    <section id="panelPedido" hidden>
+      <p class="pedido-identificacion">
+        Pedido <strong id="numeroPedidoTitulo"></strong>
+        <span>· Creado el <span id="fechaPedido"></span></span>
+      </p>
+
+    <div class="caja-blanca">
+      <div class="tracker-barra" id="trackerPedido" role="group" aria-label="Etapas del pedido">
+        <button type="button" class="tracker-paso" data-detalle="Recibimos tu pedido y comenzamos a prepararlo." data-ubicacion="Tienda artesanal">
+          <span class="circulo-paso" aria-hidden="true">🛒</span>
+          <div class="tracker-detalle">
+            <strong>Pedido confirmado</strong>
+            <small></small>
+          </div>
+        </button>
+        <button type="button" class="tracker-paso" data-detalle="El equipo artesanal está preparando cuidadosamente tus piezas." data-ubicacion="Taller artesanal">
+          <span class="circulo-paso" aria-hidden="true">📦</span>
+          <div class="tracker-detalle">
+            <strong>Preparando pedido</strong>
+            <small></small>
+          </div>
+        </button>
+        <button type="button" class="tracker-paso" data-detalle="El paquete salió del taller y se dirige al centro de distribución." data-ubicacion="En tránsito a Guadalajara, Jalisco">
+          <span class="circulo-paso" aria-hidden="true">🚚</span>
+          <div class="tracker-detalle">
+            <strong>Enviado</strong>
+            <small></small>
+          </div>
+        </button>
+        <button type="button" class="tracker-paso" data-detalle="Tu paquete está en reparto y llegará a su destino próximamente." data-ubicacion="Centro de distribución de Guadalajara, Jalisco">
+          <span class="circulo-paso" aria-hidden="true">📍</span>
+          <div class="tracker-detalle">
+            <strong>En reparto</strong>
+            <small></small>
+          </div>
+        </button>
+        <button type="button" class="tracker-paso" data-detalle="El pedido llegó a su destino." data-ubicacion="Domicilio de entrega">
+          <span class="circulo-paso" aria-hidden="true">✓</span>
+          <div class="tracker-detalle">
+            <strong>Entregado</strong>
+            <small></small>
+          </div>
+        </button>
+      </div>
+
+      <div class="alerta-exito detalle-estado" role="status" aria-live="polite">
+        <strong id="estadoPedido"></strong>
+        <span id="etapaConsultada"></span>
+        <span id="descripcionPedido"></span>
+        <span><strong>Ubicación:</strong> <span id="ubicacionPedido"></span></span>
+      </div>
+      <p class="aviso-seguimiento">En esta demostración, el estado avanza una etapa cada vez que abres este apartado.</p>
+      <button type="button" id="avanzarEstado" class="btn-accion btn-morado tracker-avanzar">
+        Avanzar estado <span aria-hidden="true">→</span>
+      </button>
+    </div>
+
+    <div class="grid-pedido-detalle">
+      <!-- HISTORIAL DEL ENVÍO -->
+      <div class="caja-blanca">
+        <h3 class="titulo-historial">Historial del envío</h3>
+        <div id="historialPedido" class="historial-pedido"></div>
+      </div>
+
+      <!-- RESUMEN DE PRODUCTOS DEL PEDIDO -->
+      <div class="caja-blanca">
+        <h3>Productos del pedido</h3>
+        <div id="productosPedido" class="productos-pedido"></div>
+        <p id="totalPedido" class="total-pedido"></p>
+        <div class="pedido-contacto">
+          <span>¿Necesitas ayuda?</span>
+          <a href="contacto.html" class="btn-accion btn-morado pedido-contacto-boton">Contactar soporte</a>
+        </div>
+      </div>
+    </div>
+    </section>
+  </main>
+
+  <footer>© 2026 Raices Artesanales v2.5</footer>
+  <script src="script.js"></script>
+</body>
+</html>

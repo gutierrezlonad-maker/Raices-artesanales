@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrito de Compras - Raices Artesanales</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="carrito-page">
+  <div class="header-interno">
+    <a href="index.html" class="marca-mini">
+      <img src="descargar (6)-Photoroom.png" alt="Cruz de Raíces Artesanales">
+      <span>Raices Artesanales</span>
+    </a>
+    <nav class="nav-interno">
+      <a href="index.html">inicio</a>
+      <a href="catalogo.html">catalogo</a>
+      <a href="artesanos.html">artesanos</a>
+      <a href="explora.html">explora</a>
+      <a href="carrito.html" class="activo">carrito (<span id="contador">0</span>)</a>
+      <a href="pedido.html">pedido</a>
+      <a href="contacto.html">contacto</a>
+    </nav>
+  </div>
+
+  <main class="carrito-main">
+    <div class="carrito-encabezado">
+      <h1 class="titulo-pagina">🛒 Tu carrito</h1>
+      <p>Revisa tus piezas artesanales antes de finalizar la compra.</p>
+    </div>
+    <section class="carrito-caja">
+      <div id="listaCarrito"></div>
+      <div class="carrito-resumen">
+        <h2 id="total" class="carrito-total">Total a pagar: $0</h2>
+        <div class="carrito-acciones">
+        <button onclick="vaciarCarrito()">Vaciar Carrito</button>
+        <a href="compra.html" class="btn-accion btn-morado">Finalizar Compra</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  <script>mostrarCarrito();</script>
+  <footer class="carrito-footer">© 2026 Raices Artesanales v2.5</footer>
+</body>
+</html>
