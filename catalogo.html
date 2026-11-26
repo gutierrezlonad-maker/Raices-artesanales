@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <html lang="es">
+  <!-- PAGINA CATALOGO -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Catalogo - Raices Artesanales</title>
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
 
+<!-- --- ENCABEZADO DE LA PAGINA --- -->
+<body>
   <div class="topbar-sesion">
     <div>🌎 <strong>Raices Artesanales v2.5</strong></div>
     <div class="topbar-links">
@@ -16,12 +18,10 @@
       <span id="infoUsuarioTop"></span>
     </div>
   </div>
-
+<!-- ENCABEZADO CON EL MENU -->
   <div class="header-interno">
     <a href="index.html" class="marca-mini">
-      <div class="mini-slot">
-        <img src="logo-cruz.jpg" alt="Logo" onerror="this.style.display='none'">
-      </div>
+      <img src="logo_cruz.png" alt="Logo" onerror="this.style.display='none'">
       <span>Raices Artesanales</span>
     </a>
     <nav class="nav-interno">
@@ -32,14 +32,15 @@
       <a href="carrito.html">carrito (<span id="contador">0</span>)</a>
       <a href="pedido.html">pedido</a>
       <a href="contacto.html">contacto</a>
+      <a href="cuenta.html">mi cuenta</a>
     </nav>
   </div>
-
+<!-- --- CONTENIDO DE LA PAGINA --- -->
   <main>
     <h1 class="titulo-pagina">Catalogo</h1>
-
+    <!-- BARRA DE NAVEGACION DE PRODUCTOS -->
     <div class="filtros-barra">
-      <input type="text" id="busqueda" placeholder="🔍 Buscar artesanía..." onkeyup="filtrarTodo()">
+      <input type="search" id="busqueda" placeholder="🔍 Buscar artesanía..." oninput="filtrarTodo()" aria-label="Buscar productos por nombre, país, artesano o descripción">
       <select id="filtroPais" onchange="filtrarTodo()">
         <option value="todos">🌍 Todos los países</option>
         <option value="colombia">🇨🇴 Colombia</option>
@@ -50,14 +51,15 @@
         <option value="india">🇮🇳 India</option>
       </select>
     </div>
-
+    <p id="sinResultados" class="sin-resultados" role="status" hidden>No encontramos productos con esa búsqueda. Prueba con otro nombre o país.</p>
+<!-- CATALOGO (PRODUCTOS)-->
     <div class="galeria-catalogo" id="contenedorGaleria">
 
       <!-- 1. SOMBRERO VUELTIAO -->
       <div class="producto-card" data-pais="colombia" data-clave="001">
         <div class="espacio-imagen">
           <span class="badge-pais-color">🇨🇴 Colombia</span>
-          <img src="Top Style Colombian Vueltiao Hat, Sombrero Colombiano, Sombrero Vueltiado Colores 2025.jpg" alt="Sombrero Vueltiao colombiano" onerror="this.style.display='none'">
+          <img src="sombrero_voltiau.jpg" alt="Sombrero Vueltiao colombiano" onerror="this.style.display='none'">
           <div class="placeholder-texto"><span>🖼️</span>Espacio imagen:<br>img/sombrero.jpg</div>
         </div>
         <div class="producto-info">

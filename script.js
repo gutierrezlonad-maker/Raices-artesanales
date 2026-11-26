@@ -75,10 +75,13 @@ function mostrarToast(mensaje) {
   const toast = document.getElementById("toast");
   if (!toast) return;
   toast.textContent = mensaje;
+  toast.setAttribute("role", "status");
+  toast.setAttribute("aria-live", "polite");
   toast.classList.add("mostrar");
-  setTimeout(() => {
+  window.clearTimeout(toast.timeoutNotificacion);
+  toast.timeoutNotificacion = window.setTimeout(() => {
     toast.classList.remove("mostrar");
-  }, 2800);
+  }, 3200);
 }
 
 /* AGREGAR AL CARRITO */
@@ -259,24 +262,367 @@ function formatearFecha(fecha) {
   });
 }
 
+function obtenerMensajeValidacion(campo) {
+  const validez = campo.validity;
+  if (validez.customError) return campo.validationMessage;
+  if (validez.valueMissing) return "Este campo es obligatorio.";
+  if (campo.type === "tel" && campo.value.trim()) {
+    const soloFormatoTelefono = /^[0-9+()\s-]+$/.test(campo.value);
+    const cantidadDigitos = (campo.value.match(/[0-9]/g) || []).length;
+    if (!soloFormatoTelefono || cantidadDigitos < 10) {
+      return "Escribe un teléfono con al menos 10 dígitos; puedes usar espacios, +, paréntesis o guiones.";
+    }
+  }
+  if (validez.typeMismatch && campo.type === "email") {
+    return "Escribe un correo válido, por ejemplo nombre@dominio.com.";
+  }
+  if (validez.tooShort) {
+    return `Escribe al menos ${campo.minLength} caracteres.`;
+  }
+  if (validez.patternMismatch) {
+    if (campo.id === "codigoPostal" || campo.id === "codigoPostalRegistro") {
+      return "El código postal debe contener 5 números.";
+    }
+    if (campo.id === "numeroTarjeta") {
+      return "Usa solo números o espacios, entre 13 y 23 caracteres (dato de demostración).";
+    }
+    if (campo.id === "vencimientoTarjeta") {
+      return "Escribe el vencimiento como MM/AA, por ejemplo 08/28.";
+    }
+    if (campo.id === "codigoTarjeta") {
+      return "Escribe 3 o 4 números (dato de demostración).";
+    }
+    return "Revisa el formato indicado para este campo.";
+  }
+  if (validez.badInput) return "Escribe un valor válido.";
+  return "";
+}
+
+function mostrarEstadoValidacion(campo, forzar = false) {
+  const mensaje = campo.parentElement.querySelector(`[data-validacion-para="${campo.id}"]`);
+  const debeValidar = forzar || campo.dataset.validacionTocada === "true";
+  if (!debeValidar || campo.disabled) {
+    campo.classList.remove("campo-invalido", "campo-valido");
+    campo.removeAttribute("aria-invalid");
+    if (mensaje) mensaje.textContent = "";
+    return campo.validity.valid;
+  }
+
+  const error = obtenerMensajeValidacion(campo);
+  campo.classList.toggle("campo-invalido", Boolean(error));
+  campo.classList.toggle("campo-valido", !error && Boolean(campo.value.trim()));
+  campo.setAttribute("aria-invalid", error ? "true" : "false");
+  if (mensaje) {
+    mensaje.textContent = error || (campo.value.trim() ? "Correcto." : "");
+    mensaje.classList.toggle("mensaje-error", Boolean(error));
+    mensaje.classList.toggle("mensaje-correcto", !error && Boolean(campo.value.trim()));
+  }
+  return !error;
+}
+
+function mostrarErrorValidacion(campo, texto) {
+  campo.setCustomValidity(texto);
+  campo.dataset.validacionTocada = "true";
+  mostrarEstadoValidacion(campo, true);
+}
+
+function inicializarValidacionFormularios() {
+  document.querySelectorAll("form").forEach((formulario, indiceFormulario) => {
+    const campos = Array.from(formulario.querySelectorAll("input[required], textarea[required], select[required]"));
+    if (campos.length === 0) return;
+
+    if (!formulario.id) formulario.id = `form-validacion-${indiceFormulario + 1}`;
+    formulario.noValidate = true;
+    campos.forEach((campo, indiceCampo) => {
+      if (!campo.id) campo.id = `campo-validacion-${formulario.id}-${indiceCampo + 1}`;
+      const mensaje = document.createElement("small");
+      mensaje.className = "mensaje-validacion";
+      mensaje.dataset.validacionPara = campo.id;
+      mensaje.id = `${campo.id}-mensaje-validacion`;
+      campo.insertAdjacentElement("afterend", mensaje);
+      campo.setAttribute("aria-describedby", mensaje.id);
+
+      campo.addEventListener("input", () => {
+        campo.setCustomValidity("");
+        campo.dataset.validacionTocada = "true";
+        mostrarEstadoValidacion(campo);
+      });
+      campo.addEventListener("change", () => {
+        campo.dataset.validacionTocada = "true";
+        mostrarEstadoValidacion(campo);
+      });
+      campo.addEventListener("blur", () => {
+        campo.dataset.validacionTocada = "true";
+        mostrarEstadoValidacion(campo);
+      });
+    });
+
+    formulario.addEventListener("submit", event => {
+      const camposInvalidos = campos.filter(campo => !mostrarEstadoValidacion(campo, true));
+      if (camposInvalidos.length === 0) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      camposInvalidos[0].focus();
+    }, true);
+
+    formulario.addEventListener("reset", () => {
+      window.setTimeout(() => {
+        campos.forEach(campo => {
+          campo.setCustomValidity("");
+          delete campo.dataset.validacionTocada;
+          mostrarEstadoValidacion(campo);
+        });
+      });
+    });
+  });
+}
+
+const CLAVE_CUENTAS = "cuentasRaices";
+const CLAVE_SESION = "sesionRaices";
+
+function cargarCuentas() {
+  return JSON.parse(localStorage.getItem(CLAVE_CUENTAS) || "[]");
+}
+
+function obtenerCuentaActiva() {
+  const correo = localStorage.getItem(CLAVE_SESION);
+  if (!correo) return null;
+  return cargarCuentas().find(cuenta => cuenta.correo === correo) || null;
+}
+
+async function calcularHashContrasena(contrasena, sal) {
+  const clave = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(contrasena),
+    "PBKDF2",
+    false,
+    ["deriveBits"]
+  );
+  const resultado = await crypto.subtle.deriveBits({
+    name: "PBKDF2",
+    salt: sal,
+    iterations: 150000,
+    hash: "SHA-256"
+  }, clave, 256);
+
+  return Array.from(new Uint8Array(resultado), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function obtenerSalHexadecimal(sal) {
+  return Uint8Array.from(sal.match(/.{2}/g) || [], byte => parseInt(byte, 16));
+}
+
+function guardarCuentas(cuentas) {
+  localStorage.setItem(CLAVE_CUENTAS, JSON.stringify(cuentas));
+}
+
+function inicializarCuenta() {
+  const formularioRegistro = document.getElementById("formRegistro");
+  const formularioAcceso = document.getElementById("formAcceso");
+  const panelCuenta = document.getElementById("panelCuenta");
+  if (!formularioRegistro || !formularioAcceso || !panelCuenta) return;
+
+  const mensaje = document.getElementById("mensajeCuenta");
+  const mostrarMensaje = texto => {
+    mensaje.textContent = texto;
+  };
+  const mostrarPanel = cuenta => {
+    formularioAcceso.hidden = true;
+    formularioRegistro.hidden = true;
+    panelCuenta.hidden = false;
+    document.getElementById("cuentaNombre").textContent = cuenta.nombre;
+    document.getElementById("cuentaCorreo").textContent = cuenta.correo;
+    document.getElementById("cuentaDireccion").textContent =
+      `${cuenta.direccion}, ${cuenta.ciudad}, C.P. ${cuenta.codigoPostal}`;
+
+    const pedidosCuenta = cargarPedidos()
+      .filter(pedido => pedido.cuentaEmail === cuenta.correo
+        || pedido.cliente?.correo?.trim().toLowerCase() === cuenta.correo)
+      .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
+    const listaPedidos = document.getElementById("pedidosCuenta");
+    listaPedidos.replaceChildren();
+    if (pedidosCuenta.length === 0) {
+      const vacio = document.createElement("p");
+      vacio.textContent = "Todavía no tienes compras en tu historial.";
+      listaPedidos.append(vacio);
+      return;
+    }
+
+    const estadosPedido = ["Pedido confirmado", "Preparando pedido", "Enviado", "En reparto", "Entregado"];
+    pedidosCuenta.forEach(pedido => {
+      const fila = document.createElement("article");
+      const encabezado = document.createElement("div");
+      const numero = document.createElement("h4");
+      const detalle = document.createElement("p");
+      const estado = document.createElement("p");
+      const productos = document.createElement("ul");
+      const enlace = document.createElement("a");
+      fila.className = "pedido-cuenta";
+      encabezado.className = "pedido-cuenta-encabezado";
+      numero.textContent = `Pedido ${pedido.numero}`;
+      detalle.textContent = `${formatearFecha(pedido.fecha)} · Total: $${Number(pedido.total).toLocaleString("es-MX")}`;
+      const indiceEstado = Number.isInteger(pedido.estadoActual) ? pedido.estadoActual : 0;
+      estado.className = "pedido-cuenta-estado";
+      estado.textContent = `Estado: ${estadosPedido[indiceEstado] || "Pedido registrado"}`;
+      productos.className = "pedido-cuenta-productos";
+      (Array.isArray(pedido.items) ? pedido.items : []).forEach(item => {
+        const producto = document.createElement("li");
+        producto.textContent = item.nombre;
+        productos.append(producto);
+      });
+      enlace.className = "btn-primario";
+      enlace.href = `pedido.html?numero=${encodeURIComponent(pedido.numero)}`;
+      enlace.textContent = "Ver seguimiento";
+      encabezado.append(numero, detalle);
+      fila.append(encabezado, estado, productos, enlace);
+      listaPedidos.append(fila);
+    });
+  };
+  const mostrarFormulario = tipo => {
+    const registroActivo = tipo === "registro";
+    formularioAcceso.hidden = registroActivo;
+    formularioRegistro.hidden = !registroActivo;
+    panelCuenta.hidden = true;
+    mostrarMensaje("");
+  };
+
+  document.getElementById("mostrarRegistro").addEventListener("click", () => mostrarFormulario("registro"));
+  document.getElementById("mostrarAcceso").addEventListener("click", () => mostrarFormulario("acceso"));
+  document.getElementById("cerrarSesion").addEventListener("click", () => {
+    localStorage.removeItem(CLAVE_SESION);
+    mostrarFormulario("acceso");
+    mostrarMensaje("Cerraste sesión en este navegador.");
+  });
+
+  formularioRegistro.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!crypto.subtle || !crypto.getRandomValues) {
+      mostrarMensaje("Para crear una cuenta de demostración, abre el sitio desde localhost o una conexión segura (HTTPS).");
+      return;
+    }
+
+    const datos = new FormData(formularioRegistro);
+    const correo = String(datos.get("correo")).trim().toLowerCase();
+    const contrasena = String(datos.get("contrasena"));
+    if (cargarCuentas().some(cuenta => cuenta.correo === correo)) {
+      mostrarErrorValidacion(document.getElementById("correoRegistro"), "Ya existe una cuenta con ese correo. Inicia sesión.");
+      mostrarMensaje("Ya existe una cuenta con ese correo. Inicia sesión.");
+      return;
+    }
+
+    const sal = crypto.getRandomValues(new Uint8Array(16));
+    const salHex = Array.from(sal, byte => byte.toString(16).padStart(2, "0")).join("");
+    const cuenta = {
+      nombre: String(datos.get("nombre")).trim(),
+      correo,
+      telefono: String(datos.get("telefono")).trim(),
+      direccion: String(datos.get("direccion")).trim(),
+      ciudad: String(datos.get("ciudad")).trim(),
+      codigoPostal: String(datos.get("codigoPostal")).trim(),
+      sal: salHex,
+      hashContrasena: await calcularHashContrasena(contrasena, sal)
+    };
+    const cuentas = cargarCuentas();
+    cuentas.push(cuenta);
+    guardarCuentas(cuentas);
+    localStorage.setItem(CLAVE_SESION, correo);
+    formularioRegistro.reset();
+    mostrarMensaje("Cuenta de demostración creada. Tus datos de envío quedaron guardados en este navegador.");
+    mostrarPanel(cuenta);
+  });
+
+  formularioAcceso.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!crypto.subtle) {
+      mostrarMensaje("Para iniciar sesión, abre el sitio desde localhost o una conexión segura (HTTPS).");
+      return;
+    }
+
+    const datos = new FormData(formularioAcceso);
+    const correo = String(datos.get("correo")).trim().toLowerCase();
+    const cuenta = cargarCuentas().find(item => item.correo === correo);
+    if (!cuenta) {
+      mostrarErrorValidacion(document.getElementById("correoAcceso"), "No encontramos una cuenta con ese correo. Regístrate para continuar.");
+      mostrarMensaje("No encontramos una cuenta con ese correo. Regístrate para continuar.");
+      return;
+    }
+
+    const hash = await calcularHashContrasena(String(datos.get("contrasena")), obtenerSalHexadecimal(cuenta.sal));
+    if (hash !== cuenta.hashContrasena) {
+      mostrarErrorValidacion(document.getElementById("contrasenaAcceso"), "La contraseña no es correcta. Inténtalo de nuevo.");
+      mostrarMensaje("La contraseña no es correcta. Inténtalo de nuevo.");
+      return;
+    }
+
+    localStorage.setItem(CLAVE_SESION, cuenta.correo);
+    formularioAcceso.reset();
+    mostrarMensaje("Sesión iniciada.");
+    mostrarPanel(cuenta);
+  });
+
+  const cuentaActiva = obtenerCuentaActiva();
+  if (cuentaActiva) {
+    mostrarPanel(cuentaActiva);
+  } else {
+    mostrarFormulario("acceso");
+  }
+}
+
+function precargarDatosEnvio() {
+  const cuenta = obtenerCuentaActiva();
+  if (!cuenta) return;
+
+  const valores = {
+    nombreCompleto: cuenta.nombre,
+    correo: cuenta.correo,
+    telefono: cuenta.telefono,
+    direccion: cuenta.direccion,
+    ciudad: cuenta.ciudad,
+    codigoPostal: cuenta.codigoPostal
+  };
+  Object.entries(valores).forEach(([id, valor]) => {
+    const campo = document.getElementById(id);
+    if (campo && !campo.value) campo.value = valor;
+  });
+}
+
 /* FILTRO COMBINADO (TEXTO + PAÍS) */
 function filtrarTodo() {
-  const texto = document.getElementById("busqueda").value.toLowerCase();
-  const pais = document.getElementById("filtroPais").value;
-  const cards = document.querySelectorAll(".galeria .card");
+  const campoBusqueda = document.getElementById("busqueda");
+  const filtroPais = document.getElementById("filtroPais");
+  const galeria = document.getElementById("contenedorGaleria");
+  if (!campoBusqueda || !filtroPais || !galeria) return;
+
+  const normalizar = texto => texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("es");
+  const texto = normalizar(campoBusqueda.value.trim());
+  const pais = filtroPais.value;
+  const cards = Array.from(galeria.querySelectorAll(".producto-card"));
+  let productosVisibles = 0;
 
   cards.forEach(card => {
-    const nombre = card.querySelector("h3").textContent.toLowerCase();
-    const coincideTexto = nombre.includes(texto);
+    const contenido = normalizar(card.textContent);
+    const coincideTexto = contenido.includes(texto);
     const coincidePais = pais === "todos" || card.dataset.pais === pais;
-
-    card.style.display = (coincideTexto && coincidePais) ? "flex" : "none";
+    const visible = coincideTexto && coincidePais;
+    card.hidden = !visible;
+    if (visible) productosVisibles += 1;
   });
+
+  const sinResultados = document.getElementById("sinResultados");
+  if (sinResultados) {
+    sinResultados.hidden = productosVisibles > 0;
+  }
 }
 
 /* INICIALIZACIÓN */
 document.addEventListener("DOMContentLoaded", () => {
   actualizarContador();
+  inicializarValidacionFormularios();
+  inicializarCuenta();
+  precargarDatosEnvio();
 
   const panelPedido = document.getElementById("panelPedido");
   if (panelPedido) {
@@ -484,14 +830,36 @@ document.addEventListener("DOMContentLoaded", () => {
       const fechaPedido = new Date().toISOString();
       const total = carrito.reduce((suma, item) => suma + item.precio, 0);
       const totalFinal = carrito.length >= 3 ? Math.round(total * 0.9) : total;
+      const cuentaActiva = obtenerCuentaActiva();
+      const cliente = {
+        nombre: document.getElementById("nombreCompleto").value.trim(),
+        correo: document.getElementById("correo").value.trim(),
+        telefono: document.getElementById("telefono").value.trim(),
+        direccion: document.getElementById("direccion").value.trim(),
+        ciudad: document.getElementById("ciudad").value.trim(),
+        codigoPostal: document.getElementById("codigoPostal").value.trim()
+      };
       const pedido = {
         numero: numeroPedido,
         fecha: fechaPedido,
         estadoActual: 0,
         historial: [{ estado: 0, fecha: fechaPedido }],
         items: carrito.map(item => ({ ...item })),
-        total: totalFinal
+        total: totalFinal,
+        cliente,
+        cuentaEmail: cuentaActiva?.correo || null
       };
+
+      if (cuentaActiva) {
+        cuentaActiva.nombre = cliente.nombre;
+        cuentaActiva.telefono = cliente.telefono;
+        cuentaActiva.direccion = cliente.direccion;
+        cuentaActiva.ciudad = cliente.ciudad;
+        cuentaActiva.codigoPostal = cliente.codigoPostal;
+        guardarCuentas(cargarCuentas().map(cuenta =>
+          cuenta.correo === cuentaActiva.correo ? cuentaActiva : cuenta
+        ));
+      }
 
       pedidos.push(pedido);
       localStorage.setItem("pedidosRaices", JSON.stringify(pedidos));
@@ -503,11 +871,10 @@ document.addEventListener("DOMContentLoaded", () => {
         <section class="confirmacion-compra">
           <span class="confirmacion-icono" aria-hidden="true">✓</span>
           <div>
-            <h2>✅ Pedido de demostración registrado</h2>
+            <h2>Pedido de demostración registrado</h2>
             <p>Método seleccionado: <strong>${metodoSeleccionado}</strong>. No se realizó ningún cobro.</p>
             <p>Tu número de pedido es: <strong>${numeroPedido}</strong></p>
             <a href="pedido.html?numero=${encodeURIComponent(numeroPedido)}" class="btn-primario">Ver seguimiento ahora</a>
-            <p>Te llevaremos al seguimiento en unos segundos.</p>
             <a href="catalogo.html" class="btn-primario">Volver al catálogo</a>
           </div>
         </section>
@@ -520,10 +887,6 @@ document.addEventListener("DOMContentLoaded", () => {
       if (metodoPago) {
         metodoPago.dispatchEvent(new Event("change"));
       }
-
-      window.setTimeout(() => {
-        window.location.assign(`pedido.html?numero=${encodeURIComponent(numeroPedido)}`);
-      }, 3000);
     });
   }
 });

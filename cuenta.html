@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi cuenta - Raíces Artesanales</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="cuenta-page">
+  <div class="header-interno">
+    <a href="index.html" class="marca-mini">
+      <img src="logo_cruz.png" alt="Logo de Raíces Artesanales">
+      <span>Raíces Artesanales</span>
+    </a>
+    <nav class="nav-interno">
+      <a href="index.html">inicio</a>
+      <a href="catalogo.html">catalogo</a>
+      <a href="artesanos.html">artesanos</a>
+      <a href="explora.html">explora</a>
+      <a href="carrito.html">carrito (<span id="contador">0</span>)</a>
+      <a href="pedido.html">pedido</a>
+      <a href="contacto.html">contacto</a>
+      <a href="cuenta.html" class="activo">mi cuenta</a>
+    </nav>
+  </div>
+
+  <main class="cuenta-main">
+    <h1 class="titulo-pagina">Mi cuenta</h1>
+    <p class="cuenta-intro">Guarda tus datos de envío y consulta tus pedidos de demostración.</p>
+
+    <p class="aviso-cuenta" role="note">
+      Cuenta de demostración: los datos se guardan solo en este navegador. No uses una contraseña que utilices en otros sitios ni ingreses datos reales de pago.
+    </p>
+
+    <section class="cuenta-card">
+      <form id="formAcceso" class="cuenta-form">
+        <h2>Iniciar sesión</h2>
+        <div class="campo">
+          <label for="correoAcceso">Correo electrónico</label>
+          <input id="correoAcceso" name="correo" type="email" autocomplete="email" placeholder="Ej. ana@ejemplo.com" required>
+        </div>
+        <div class="campo">
+          <label for="contrasenaAcceso">Contraseña</label>
+          <input id="contrasenaAcceso" name="contrasena" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn-primario">Iniciar sesión</button>
+        <p>¿Aún no tienes cuenta? <button id="mostrarRegistro" class="cuenta-enlace" type="button">Crear una cuenta</button></p>
+      </form>
+
+      <form id="formRegistro" class="cuenta-form" hidden>
+        <h2>Crear cuenta</h2>
+        <div class="cuenta-campos">
+          <div class="campo">
+            <label for="nombreRegistro">Nombre completo</label>
+            <input id="nombreRegistro" name="nombre" type="text" autocomplete="name" placeholder="Ej. Ana Pérez" required>
+          </div>
+          <div class="campo">
+            <label for="correoRegistro">Correo electrónico</label>
+            <input id="correoRegistro" name="correo" type="email" autocomplete="email" placeholder="Ej. ana@ejemplo.com" required>
+          </div>
+          <div class="campo">
+            <label for="telefonoRegistro">Teléfono</label>
+            <input id="telefonoRegistro" name="telefono" type="tel" autocomplete="tel" placeholder="Ej. 000 000 0000" required>
+          </div>
+          <div class="campo">
+            <label for="contrasenaRegistro">Contraseña (mínimo 8 caracteres)</label>
+            <input id="contrasenaRegistro" name="contrasena" type="password" autocomplete="new-password" minlength="8" required>
+          </div>
+          <div class="campo cuenta-campo-completo">
+            <label for="direccionRegistro">Dirección completa</label>
+            <input id="direccionRegistro" name="direccion" type="text" autocomplete="street-address" placeholder="Calle, número y colonia" required>
+          </div>
+          <div class="campo">
+            <label for="ciudadRegistro">Ciudad</label>
+            <input id="ciudadRegistro" name="ciudad" type="text" autocomplete="address-level2" required>
+          </div>
+          <div class="campo">
+            <label for="codigoPostalRegistro">Código postal</label>
+            <input id="codigoPostalRegistro" name="codigoPostal" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-primario">Crear cuenta</button>
+        <p>¿Ya tienes cuenta? <button id="mostrarAcceso" class="cuenta-enlace" type="button">Inicia sesión</button></p>
+      </form>
+
+      <section id="panelCuenta" class="cuenta-panel" hidden>
+        <h2>Hola, <span id="cuentaNombre"></span></h2>
+        <p><strong>Correo:</strong> <span id="cuentaCorreo"></span></p>
+        <p><strong>Dirección guardada:</strong> <span id="cuentaDireccion"></span></p>
+        <p class="cuenta-ayuda">Al finalizar una compra, estos datos se cargarán automáticamente y podrás actualizar la dirección desde el formulario.</p>
+        <h3>Mis pedidos</h3>
+        <div id="pedidosCuenta" class="pedidos-cuenta"></div>
+        <button id="cerrarSesion" class="btn-primario" type="button">Cerrar sesión</button>
+      </section>
+
+      <p id="mensajeCuenta" class="mensaje-cuenta" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="contacto-footer">© 2026 Raíces Artesanales | León, Guanajuato, México</footer>
+  <script src="script.js"></script>
+</body>
+</html>

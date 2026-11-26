@@ -14,6 +14,7 @@
       <p>Ya casi tienes tus piezas artesanales en casa.</p>
     </div>
     <a class="compra-volver" href="catalogo.html">← Seguir explorando</a>
+    <a class="compra-volver" href="cuenta.html">Mi cuenta</a>
   </header>
 
   <main class="compra-main">
@@ -36,27 +37,27 @@
           <div class="campos-envio">
             <div class="campo">
               <label for="nombreCompleto">Nombre completo</label>
-              <input id="nombreCompleto" type="text" autocomplete="name" required>
+              <input id="nombreCompleto" type="text" autocomplete="name" placeholder="Ej. Ana Pérez" required>
             </div>
             <div class="campo">
               <label for="correo">Correo electrónico</label>
-              <input id="correo" type="email" autocomplete="email" required>
+              <input id="correo" type="email" autocomplete="email" placeholder="Ej. ana@ejemplo.com" required>
             </div>
             <div class="campo">
               <label for="telefono">Teléfono</label>
-              <input id="telefono" type="tel" autocomplete="tel" required>
+              <input id="telefono" type="tel" autocomplete="tel" placeholder="Ej. 000 000 0000" required>
             </div>
             <div class="campo campo-completo">
               <label for="direccion">Dirección completa</label>
-              <input id="direccion" type="text" autocomplete="street-address" required>
+              <input id="direccion" type="text" autocomplete="street-address" placeholder="Ej. Calle Ejemplo 123, Col. Centro" required>
             </div>
             <div class="campo">
               <label for="ciudad">Ciudad</label>
-              <input id="ciudad" type="text" autocomplete="address-level2" required>
+              <input id="ciudad" type="text" autocomplete="address-level2" placeholder="Ej. León" required>
             </div>
             <div class="campo">
               <label for="codigoPostal">Código postal</label>
-              <input id="codigoPostal" type="text" inputmode="numeric" autocomplete="postal-code" required>
+              <input id="codigoPostal" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="Ej. 00000" pattern="[0-9]{5}" required>
             </div>
           </div>
         </fieldset>

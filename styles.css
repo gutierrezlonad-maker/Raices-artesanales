@@ -1,17 +1,17 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@300;400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Medula+One&family=Bebas+Neue&family=Oswald:wght@300;400;500&display=swap');
 
 *{
     margin:0;
     padding:0;
     box-sizing:border-box;
-    font-family:Arial, sans-serif;
+    font-family:var(--font-primary);
 }
 
 body{
-    background:#f5ecff;
+    background:#f6ebdd;
 }
 
-.portada-pdf{
+.pagina-portada{
     padding:28px 20px;
     text-align:center;
 }
@@ -29,17 +29,17 @@ body{
 .titulo-condensado{
     margin:0;
     color:#182d64;
-    font-family:Georgia, "Times New Roman", serif;
+    font-family: 'Medula One', sans-serif;
     font-size:36px;
     white-space:nowrap;
 }
 
-.titulo-menu-pdf{
+.titulo-menu{
     margin-bottom:14px;
     color:#15285c;
 }
 
-.grid-botones-pdf{
+.grid-botones{
     display:grid;
     grid-template-columns:repeat(3,minmax(0,1fr));
     gap:12px;
@@ -122,11 +122,13 @@ button:focus-visible,
 }
 
 .espacio-logo img{
-    display:inline-block;
+    display:block;
     width:5cm;
     max-width:100%;
     height:auto;
+    margin-inline:auto;
     object-fit:contain;
+    background:transparent;
 }
 
 .placeholder-texto{
@@ -513,7 +515,7 @@ nav a{
     text-align:center;
 }
 
-contacto{
+.contacto{
     background:#a56eff;
     color:rgb(116, 99, 199);
     padding:40px 20px;
@@ -645,9 +647,11 @@ contacto{
 }
 
 .marca-mini img{
+    display:block;
+    flex:0 0 44px;
     object-fit:contain;
-    background:#ffffff;
-    padding:3px;
+    background:transparent;
+    padding:0;
 }
 
 .mini-slot{
@@ -655,7 +659,7 @@ contacto{
     flex:0 0 44px;
     place-items:center;
     overflow:hidden;
-    background:rgba(255,255,255,.18);
+    background:transparent;
 }
 
 .mini-slot img{
@@ -890,7 +894,7 @@ contacto{
 }
 
 .contacto-page .marca-mini img{
-    background:#ffffff;
+    background:transparent;
 }
 
 .contacto-main{
@@ -1489,12 +1493,18 @@ contacto{
 }
 
 :root{
-    --lavender:#e4c9f4;
-    --blue:#9baafa;
-    --deep:#27149a;
-    --gray:#777777;
-    --ink:#211d29;
-    --surface:rgba(255,255,255,.55);
+    /* Variables generales de la paleta y tipografia del proyecto */
+    --font-heading:"Medula One","Times New Roman",serif;
+    --lavender:#f5ebdd;
+    --blue:#241da8;
+    --deep:#241da8;
+    --orange:#b04a04;
+    --gray:#c2c2c2;
+    --ink:#241da8;
+    --accent:#b04a04;
+    --lavender-light:#f5ebdd;
+    --blue-hover:#1c168c;
+    --surface:#fffaf3;
 }
 
 html,
@@ -1514,7 +1524,7 @@ h1,
 h2,
 h3{
     color:var(--deep);
-    font-family:"Bebas Neue","Arial Narrow",sans-serif;
+    font-family:var(--font-heading);
     font-weight:400;
     letter-spacing:.4px;
 }
@@ -1525,6 +1535,7 @@ main{
     margin:0 auto;
 }
 
+/* --- ENCABEZADO Y NAVEGACION COMPARTIDOS --- */
 .topbar-sesion{
     display:flex;
     min-height:36px;
@@ -1579,7 +1590,7 @@ main{
 }
 
 .marca-mini img{
-    background:#ffffff;
+    background:transparent;
 }
 
 .header-interno .nav-interno{
@@ -1670,6 +1681,9 @@ button:focus-visible,
 .espacio-logo img{
     width:min(80%,420px);
     height:min(48vh,410px);
+    margin-inline:auto;
+    object-fit:contain;
+    background:transparent;
 }
 
 .titulo-condensado{
@@ -1686,6 +1700,7 @@ button:focus-visible,
 }
 
 .grid-botones-pdf{
+    display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:30px;
 }
@@ -1696,6 +1711,7 @@ button:focus-visible,
     font-size:21px;
 }
 
+/* --- PAGINA CATALOGO --- */
 .titulo-pagina{
     margin:28px auto 18px;
     color:var(--deep);
@@ -1715,8 +1731,19 @@ button:focus-visible,
     border-radius:2px;
     background:var(--gray);
     box-shadow:0 4px 14px rgba(39,20,154,.12);
-    color:#ffffff;
+    color:var(--ink);
     transition:transform .2s ease,box-shadow .2s ease;
+}
+
+.producto-card[hidden]{
+    display:none;
+}
+
+.sin-resultados{
+    margin:24px auto;
+    padding:16px;
+    color:var(--deep);
+    text-align:center;
 }
 
 .producto-card:hover{
@@ -1788,13 +1815,19 @@ button:focus-visible,
     flex:1;
 }
 
+.filtros-barra input::placeholder{
+    color:var(--surface);
+    opacity:1;
+}
+
+/* --- PAGINA EXPLORA --- */
 .explora-page{
     background:var(--lavender);
 }
 
 .explora-header{
     padding:44px 24px;
-    background:linear-gradient(135deg,#d9b8ed,#c8cafa);
+    background:linear-gradient(135deg,var(--surface),var(--lavender));
     color:var(--deep);
 }
 
@@ -1854,6 +1887,7 @@ body > footer{
     background:var(--lavender);
 }
 
+/* --- PAGINA ARTESANOS --- */
 .artesanos-main,
 .contacto-main{
     max-width:1200px;
@@ -1895,6 +1929,7 @@ body > footer{
     color:var(--deep);
 }
 
+/* --- PAGINA CARRITO --- */
 .carrito-main{
     max-width:1000px;
 }
@@ -1932,6 +1967,7 @@ body > footer{
     color:#45346f;
 }
 
+/* --- PAGINA CONTACTO --- */
 .contacto-info,
 .contacto-form-card{
     border:1px solid rgba(39,20,154,.12);
@@ -1960,7 +1996,8 @@ body > footer{
 
 .form-contacto input::placeholder,
 .form-contacto textarea::placeholder{
-    color:var(--deep);
+    color:var(--surface);
+    opacity:.9;
 }
 
 .form-contacto button{
@@ -1983,7 +2020,7 @@ body > footer{
 
 .compra-etiqueta,
 .compra-header h1{
-    color:var(--deep);
+    color:var(--surface);
 }
 
 .compra-header p:last-child{
@@ -2040,7 +2077,7 @@ body > footer{
 .campo label,
 .metodo-pago > label,
 .compra-form > label,
-.detalle-pago label{
+.detalle-pago label{    
     color:var(--deep);
     font-weight:400;
 }
@@ -2057,8 +2094,8 @@ body > footer{
 }
 
 .compra-form input::placeholder{
-    color:var(--deep);
-    opacity:1;
+    color:var(--surface);
+    opacity:.9;
 }
 
 .compra-form input:focus,
@@ -2137,7 +2174,7 @@ body > footer{
 .confirmacion-compra .btn-primario{
     border:0;
     background:var(--blue);
-    color:var(--deep);
+    color:var(--surface);
 }
 
 .caja-blanca{
@@ -2158,7 +2195,7 @@ body > footer{
 .timeline-item{
     padding:12px 0 12px 18px;
     border-left:2px solid #cbb3e5;
-    color:var(--ink);
+    color:var(--ink);   
 }
 
 .timeline-item strong{
@@ -2208,7 +2245,217 @@ body > footer{
 .tracker-avanzar:hover,
 .tracker-avanzar:disabled{
     background:var(--blue);
+    color:var(--surface);
+}
+
+/* --- CUENTA DE DEMOSTRACION --- */
+.cuenta-main{
+    max-width:900px;
+    padding:28px 20px 48px;
+}
+
+.cuenta-intro{
+    margin-bottom:20px;
+    text-align:center;
+}
+
+.aviso-cuenta{
+    margin:0 auto 18px;
+    padding:12px 16px;
+    border:1px solid rgba(176,74,4,.25);
+    border-radius:12px;
+    background:var(--surface);
+    color:var(--orange);
+}
+
+.cuenta-card{
+    padding:clamp(20px,4vw,36px);
+    border:1px solid rgba(39,20,154,.12);
+    border-radius:4px;
+    background:var(--surface);
+    box-shadow:0 6px 22px rgba(39,20,154,.1);
+}
+
+.cuenta-page [hidden]{
+    display:none !important;
+}
+
+.cuenta-form{
+    display:grid;
+    gap:16px;
+}
+
+.cuenta-form h2,
+.cuenta-panel h2,
+.cuenta-panel h3{
+    color:var(--orange);
+}
+
+.cuenta-campos{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+}
+
+.cuenta-campo-completo{
+    grid-column:1 / -1;
+}
+
+.cuenta-form .campo{
+    display:grid;
+    gap:6px;
+}
+
+.cuenta-form .campo label{
     color:var(--deep);
+}
+
+.cuenta-form input{
+    width:100%;
+    min-height:46px;
+    padding:10px 14px;
+    border:1px solid rgba(39,20,154,.24);
+    border-radius:24px;
+    background:#fff;
+    color:var(--ink);
+    font:inherit;
+}
+
+.cuenta-form input:focus{
+    outline:3px solid rgba(176,74,4,.3);
+    outline-offset:2px;
+}
+
+.cuenta-form > button[type="submit"],
+.cuenta-panel > button{
+    justify-self:start;
+}
+
+.cuenta-enlace{
+    min-height:0;
+    padding:0;
+    background:transparent;
+    color:var(--orange);
+    text-decoration:underline;
+}
+
+.cuenta-enlace:hover{
+    background:transparent;
+    color:var(--blue);
+    transform:none;
+}
+
+.cuenta-panel{
+    display:grid;
+    gap:14px;
+}
+
+.cuenta-ayuda{
+    color:var(--deep);
+}
+
+.pedidos-cuenta{
+    display:grid;
+    gap:10px;
+}
+
+.pedido-cuenta{
+    display:grid;
+    grid-template-columns:1fr auto;
+    align-items:center;
+    gap:12px;
+    padding:12px;
+    border:1px solid rgba(39,20,154,.12);
+    border-radius:12px;
+}
+
+.pedido-cuenta-encabezado h4{
+    color:var(--deep);
+}
+
+.pedido-cuenta-estado{
+    color:var(--orange);
+    font-weight:500;
+}
+
+.pedido-cuenta-productos{
+    grid-column:1;
+    padding-left:20px;
+    color:var(--ink);
+}
+
+.pedido-cuenta .btn-primario{
+    grid-column:2;
+    grid-row:1 / span 3;
+    min-height:36px;
+    padding:8px 14px;
+    white-space:nowrap;
+}
+
+@media (max-width:520px){
+    .cuenta-campos{
+        grid-template-columns:1fr;
+    }
+
+    .cuenta-campo-completo{
+        grid-column:auto;
+    }
+
+    .pedido-cuenta{
+        grid-template-columns:1fr;
+    }
+
+    .pedido-cuenta .btn-primario{
+        grid-column:1;
+        grid-row:auto;
+        justify-self:start;
+    }
+}
+
+.mensaje-cuenta{
+    min-height:1.5em;
+    color:var(--orange);
+}
+
+/* Estados visuales de los campos obligatorios */
+.mensaje-validacion{
+    display:block;
+    min-height:1.2em;
+    margin:3px 4px 0;
+    color:#b42318;
+    font-size:12px;
+    line-height:1.3;
+}
+
+.mensaje-validacion:empty{
+    display:none;
+}
+
+.form-contacto .mensaje-validacion{
+    width:80%;
+    align-self:center;
+}
+
+input.campo-invalido,
+textarea.campo-invalido,
+select.campo-invalido{
+    border:2px solid #c62828 !important;
+    outline:2px solid rgba(198,40,40,.18) !important;
+    outline-offset:1px;
+    box-shadow:0 0 0 2px rgba(198,40,40,.12) !important;
+}
+
+input.campo-valido,
+textarea.campo-valido,
+select.campo-valido{
+    border:2px solid #238636 !important;
+    outline:2px solid rgba(35,134,54,.16) !important;
+    outline-offset:1px;
+    box-shadow:0 0 0 2px rgba(35,134,54,.1) !important;
+}
+
+.mensaje-validacion.mensaje-correcto{
+    color:#187333;
 }
 
 @media (max-width:900px){
@@ -2435,6 +2682,7 @@ body > footer{
     }
 }
 
+/* --- PAGINA PEDIDO --- */
 .pedido-main{
     width:min(100% - 32px,1120px);
     padding:24px 0 48px;
@@ -2606,5 +2854,183 @@ body > footer{
     .pedido-producto{
         gap:8px;
         padding:8px;
+    }
+}
+
+/* Paleta PDF aplicada de forma uniforme */
+html,
+body,
+.explora-page,
+.artesanos-page,
+.carrito-page,
+.contacto-page,
+.compra-page{
+    background:var(--lavender);
+}
+
+h1,
+h2,
+h3,
+.titulo-condensado,
+.titulo-menu-pdf,
+.titulo-pagina,
+.explora-header h1,
+.artesanos-page .titulo-pagina,
+.contacto-page .titulo-pagina,
+.carrito-encabezado .titulo-pagina,
+.compra-header h1,
+.seccion-titulo h2,
+.datos-envio legend,
+.total-compra,
+.confirmacion-compra h2,
+.titulo-historial,
+.pedido-identificacion strong{
+    color:var(--orange);
+    font-family:var(--font-heading);
+}
+
+.topbar-sesion,
+.header-interno,
+.explora-footer,
+.artesanos-footer,
+.carrito-footer,
+.contacto-footer,
+body > footer,
+.compra-page .compra-header{
+    background:rgba(245,235,221,.96);
+}
+
+.topbar-sesion,
+.topbar-links a,
+.marca-mini,
+.nav-interno a,
+.producto-info h3,
+.producto-precio,
+.producto-meta,
+.carrito-total,
+.item-carrito strong,
+.contacto-info strong,
+.contacto-form-card h2,
+.compra-etiqueta,
+.pedido-producto-detalle strong,
+.pedido-producto > span:last-child{
+    color:var(--deep);
+}
+
+button,
+.btn-pildora,
+.btn-accion,
+.btn-morado,
+.btn-verde,
+.btn-primario,
+.btn,
+.producto-card button,
+.compra-volver,
+.boton-confirmar,
+.tracker-avanzar,
+.filtros-barra input,
+.filtros-barra select,
+.form-contacto input,
+.form-contacto textarea,
+.form-contacto button,
+.compra-form input,
+.compra-form select,
+.numero-pago,
+.detalle-pago h3 span,
+.badge-pais-color,
+.seccion-titulo > span{
+    background:var(--blue);
+    color:#fffaf3;
+}
+
+button:hover,
+.btn-pildora:hover,
+.btn-accion:hover,
+.btn-morado:hover,
+.btn-verde:hover,
+.btn-primario:hover,
+.btn:hover,
+.producto-card button:hover,
+.boton-confirmar:hover,
+.tracker-avanzar:hover,
+.nav-interno a:hover,
+.nav-interno a.activo{
+    background:var(--blue-hover);
+    color:#fffaf3;
+}
+
+button:focus-visible,
+.btn-pildora:focus-visible,
+.btn-accion:focus-visible,
+.btn-morado:focus-visible,
+.btn-verde:focus-visible,
+.btn-primario:focus-visible,
+.btn:focus-visible,
+.nav-interno a:focus-visible,
+.marca-mini:focus-visible,
+.compra-form input:focus,
+.compra-form select:focus{
+    outline-color:var(--accent);
+}
+
+.nav-interno a:hover,
+.nav-interno a.activo,
+.carrito-total span,
+.item-carrito span,
+.item-carrito-clave,
+.articulo-resumen-clave,
+.historial-pedido .timeline-item small,
+.pedido-producto-detalle small,
+.foto-producto-placeholder{
+    color:var(--accent) !important;
+}
+
+.producto-card,
+.info-card,
+.artesano-card,
+.carrito-caja,
+.contacto-info,
+.contacto-form-card,
+.compra-card,
+.confirmacion-compra,
+.caja-blanca,
+.detalle-estado{
+    background:var(--surface);
+}
+
+.producto-card{
+    background:var(--gray);
+}
+
+#toast{
+    position:fixed;
+    right:24px;
+    bottom:24px;
+    z-index:1000;
+    max-width:min(420px,calc(100vw - 32px));
+    padding:14px 20px;
+    border:1px solid rgba(255,250,243,.3);
+    border-radius:14px;
+    background:var(--blue);
+    box-shadow:0 8px 24px rgba(36,29,168,.24);
+    color:var(--surface);
+    opacity:0;
+    pointer-events:none;
+    transform:translateY(12px);
+    transition:opacity .2s ease,transform .2s ease;
+}
+
+#toast.mostrar{
+    opacity:1;
+    transform:translateY(0);
+}
+
+@media (max-width:520px){
+    #toast{
+        right:16px;
+        bottom:16px;
+        left:16px;
+        max-width:none;
+        text-align:center;
     }
 }
