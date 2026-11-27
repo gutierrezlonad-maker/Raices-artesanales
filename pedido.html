@@ -28,7 +28,7 @@
     <h1 class="titulo-pagina">Seguimiento de pedido</h1>
     <p class="pedido-intro">Aquí verás el avance de tu compra más reciente.</p>
     <p id="mensajeBusqueda" class="mensaje-busqueda" role="status" aria-live="polite">
-      Tus pedidos de demostración se guardan en este navegador.
+      Consultando tu pedido…
     </p>
 
     <section id="panelPedido" hidden>
@@ -82,10 +82,6 @@
         <span id="descripcionPedido"></span>
         <span><strong>Ubicación:</strong> <span id="ubicacionPedido"></span></span>
       </div>
-      <p class="aviso-seguimiento">En esta demostración, el estado avanza una etapa cada vez que abres este apartado.</p>
-      <button type="button" id="avanzarEstado" class="btn-accion btn-morado tracker-avanzar">
-        Avanzar estado <span aria-hidden="true">→</span>
-      </button>
     </div>
 
     <div class="grid-pedido-detalle">
@@ -110,6 +106,8 @@
   </main>
 
   <footer>© 2026 Raices Artesanales v2.5</footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
