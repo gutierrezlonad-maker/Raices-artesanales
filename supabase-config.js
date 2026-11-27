@@ -9,5 +9,5 @@
 // que ya quedaron en la base de datos.
 // NUNCA pegues aquí la llave "service_role": esa sí da control total.
 
-const SUPABASE_URL = "https://gutierrezlonad-maker.github.io/Raices-artesanales/cuenta.html";
+const SUPABASE_URL = "https://fharmbiytcbnkcngfxbo.supabase.co)";
 const SUPABASE_ANON_KEY = "sb_publishable_ig-5z2yq4oAYNxywiTvhfA_oThHOzid";
