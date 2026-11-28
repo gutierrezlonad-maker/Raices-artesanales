@@ -237,23 +237,10 @@ function crearImagenProducto(producto, className) {
   return imagen;
 }
 
-function cargarPedidos() {
-  return JSON.parse(localStorage.getItem("pedidosRaices")) || [];
-}
-
-function generarNumeroPedido(pedidos) {
-  let numero;
-  const anio = new Date().getFullYear();
-
-  do {
-    numero = `RA-${anio}-${Math.floor(100000 + Math.random() * 900000)}`;
-  } while (pedidos.some(pedido => pedido.numero === numero));
-
-  return numero;
-}
-
 function formatearFecha(fecha) {
-  const valor = new Date(fecha);
+  // Postgres devuelve microsegundos (.123456); el navegador solo necesita milisegundos
+  const texto = typeof fecha === "string" ? fecha.replace(/(\.\d{3})\d+/, "$1") : fecha;
+  const valor = new Date(texto);
   if (Number.isNaN(valor.getTime())) return "Fecha no disponible";
 
   return valor.toLocaleString("es-MX", {
@@ -377,43 +364,70 @@ function inicializarValidacionFormularios() {
   });
 }
 
-const CLAVE_CUENTAS = "cuentasRaices";
-const CLAVE_SESION = "sesionRaices";
+/* ===== CONEXIÓN CON SUPABASE ===== */
+const MENSAJE_SIN_CONFIGURAR =
+  "La tienda todavía no está conectada a la base de datos. Falta completar el archivo supabase-config.js.";
+let clienteSupabase = null;
 
-function cargarCuentas() {
-  return JSON.parse(localStorage.getItem(CLAVE_CUENTAS) || "[]");
+function obtenerSupabase() {
+  if (clienteSupabase) return clienteSupabase;
+  if (typeof window.supabase === "undefined"
+    || typeof SUPABASE_URL === "undefined"
+    || typeof SUPABASE_ANON_KEY === "undefined"
+    || SUPABASE_URL.includes("TU-PROYECTO")
+    || SUPABASE_ANON_KEY.includes("TU-LLAVE")) {
+    return null;
+  }
+  clienteSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  return clienteSupabase;
 }
 
-function obtenerCuentaActiva() {
-  const correo = localStorage.getItem(CLAVE_SESION);
-  if (!correo) return null;
-  return cargarCuentas().find(cuenta => cuenta.correo === correo) || null;
+/* Devuelve los datos del cliente con sesión iniciada, o null si no hay sesión */
+async function obtenerCuentaActiva() {
+  const sb = obtenerSupabase();
+  if (!sb) return null;
+
+  const { data: sesion } = await sb.auth.getSession();
+  const usuario = sesion?.session?.user;
+  if (!usuario) return null;
+
+  const { data, error } = await sb
+    .from("usuarios")
+    .select("id, nombre, correo, telefono, direccion, ciudad, codigo_postal")
+    .eq("id", usuario.id)
+    .maybeSingle();
+  if (error || !data) return null;
+
+  return {
+    id: data.id,
+    nombre: data.nombre || "",
+    correo: data.correo,
+    telefono: data.telefono || "",
+    direccion: data.direccion || "",
+    ciudad: data.ciudad || "",
+    codigoPostal: data.codigo_postal || ""
+  };
 }
 
-async function calcularHashContrasena(contrasena, sal) {
-  const clave = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(contrasena),
-    "PBKDF2",
-    false,
-    ["deriveBits"]
-  );
-  const resultado = await crypto.subtle.deriveBits({
-    name: "PBKDF2",
-    salt: sal,
-    iterations: 150000,
-    hash: "SHA-256"
-  }, clave, 256);
-
-  return Array.from(new Uint8Array(resultado), byte => byte.toString(16).padStart(2, "0")).join("");
+async function cargarPedidosCuenta() {
+  const sb = obtenerSupabase();
+  const { data, error } = await sb
+    .from("pedidos")
+    .select("numero, creado_en, total, estado_actual, detalle_pedido(producto_clave, cantidad, productos(nombre))")
+    .order("creado_en", { ascending: false });
+  if (error) throw error;
+  return data || [];
 }
 
-function obtenerSalHexadecimal(sal) {
-  return Uint8Array.from(sal.match(/.{2}/g) || [], byte => parseInt(byte, 16));
-}
-
-function guardarCuentas(cuentas) {
-  localStorage.setItem(CLAVE_CUENTAS, JSON.stringify(cuentas));
+function mostrarAvisoInicioSesion(contenedor) {
+  const texto = document.createElement("p");
+  const enlace = document.createElement("a");
+  texto.textContent = "Para confirmar tu pedido necesitas iniciar sesión o crear una cuenta. ";
+  enlace.className = "btn-primario";
+  enlace.href = "cuenta.html";
+  enlace.textContent = "Ir a mi cuenta";
+  contenedor.classList.add("error-compra");
+  contenedor.replaceChildren(texto, enlace);
 }
 
 function inicializarCuenta() {
@@ -426,21 +440,29 @@ function inicializarCuenta() {
   const mostrarMensaje = texto => {
     mensaje.textContent = texto;
   };
-  const mostrarPanel = cuenta => {
+  const mostrarPanel = async cuenta => {
     formularioAcceso.hidden = true;
     formularioRegistro.hidden = true;
     panelCuenta.hidden = false;
     document.getElementById("cuentaNombre").textContent = cuenta.nombre;
     document.getElementById("cuentaCorreo").textContent = cuenta.correo;
-    document.getElementById("cuentaDireccion").textContent =
-      `${cuenta.direccion}, ${cuenta.ciudad}, C.P. ${cuenta.codigoPostal}`;
+    document.getElementById("cuentaDireccion").textContent = cuenta.direccion
+      ? `${cuenta.direccion}, ${cuenta.ciudad}, C.P. ${cuenta.codigoPostal}`
+      : "Todavía no has guardado una dirección.";
 
-    const pedidosCuenta = cargarPedidos()
-      .filter(pedido => pedido.cuentaEmail === cuenta.correo
-        || pedido.cliente?.correo?.trim().toLowerCase() === cuenta.correo)
-      .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
     const listaPedidos = document.getElementById("pedidosCuenta");
     listaPedidos.replaceChildren();
+
+    let pedidosCuenta = [];
+    try {
+      pedidosCuenta = await cargarPedidosCuenta();
+    } catch (error) {
+      const fallo = document.createElement("p");
+      fallo.textContent = "No pudimos cargar tu historial de compras. Inténtalo de nuevo más tarde.";
+      listaPedidos.append(fallo);
+      return;
+    }
+
     if (pedidosCuenta.length === 0) {
       const vacio = document.createElement("p");
       vacio.textContent = "Todavía no tienes compras en tu historial.";
@@ -460,14 +482,15 @@ function inicializarCuenta() {
       fila.className = "pedido-cuenta";
       encabezado.className = "pedido-cuenta-encabezado";
       numero.textContent = `Pedido ${pedido.numero}`;
-      detalle.textContent = `${formatearFecha(pedido.fecha)} · Total: $${Number(pedido.total).toLocaleString("es-MX")}`;
-      const indiceEstado = Number.isInteger(pedido.estadoActual) ? pedido.estadoActual : 0;
+      detalle.textContent = `${formatearFecha(pedido.creado_en)} · Total: $${Number(pedido.total).toLocaleString("es-MX")}`;
+      const indiceEstado = Number.isInteger(pedido.estado_actual) ? pedido.estado_actual : 0;
       estado.className = "pedido-cuenta-estado";
       estado.textContent = `Estado: ${estadosPedido[indiceEstado] || "Pedido registrado"}`;
       productos.className = "pedido-cuenta-productos";
-      (Array.isArray(pedido.items) ? pedido.items : []).forEach(item => {
+      (Array.isArray(pedido.detalle_pedido) ? pedido.detalle_pedido : []).forEach(articulo => {
         const producto = document.createElement("li");
-        producto.textContent = item.nombre;
+        const nombreProducto = articulo.productos?.nombre || `Producto ${articulo.producto_clave}`;
+        producto.textContent = articulo.cantidad > 1 ? `${nombreProducto} × ${articulo.cantidad}` : nombreProducto;
         productos.append(producto);
       });
       enlace.className = "btn-primario";
@@ -488,89 +511,132 @@ function inicializarCuenta() {
 
   document.getElementById("mostrarRegistro").addEventListener("click", () => mostrarFormulario("registro"));
   document.getElementById("mostrarAcceso").addEventListener("click", () => mostrarFormulario("acceso"));
-  document.getElementById("cerrarSesion").addEventListener("click", () => {
-    localStorage.removeItem(CLAVE_SESION);
+  document.getElementById("cerrarSesion").addEventListener("click", async () => {
+    const sb = obtenerSupabase();
+    if (sb) await sb.auth.signOut();
     mostrarFormulario("acceso");
-    mostrarMensaje("Cerraste sesión en este navegador.");
+    mostrarMensaje("Cerraste sesión.");
   });
 
   formularioRegistro.addEventListener("submit", async event => {
     event.preventDefault();
-    if (!crypto.subtle || !crypto.getRandomValues) {
-      mostrarMensaje("Para crear una cuenta de demostración, abre el sitio desde localhost o una conexión segura (HTTPS).");
+    const sb = obtenerSupabase();
+    if (!sb) {
+      mostrarMensaje(MENSAJE_SIN_CONFIGURAR);
       return;
     }
 
     const datos = new FormData(formularioRegistro);
     const correo = String(datos.get("correo")).trim().toLowerCase();
     const contrasena = String(datos.get("contrasena"));
-    if (cargarCuentas().some(cuenta => cuenta.correo === correo)) {
+    const cuentaYaExiste = () => {
       mostrarErrorValidacion(document.getElementById("correoRegistro"), "Ya existe una cuenta con ese correo. Inicia sesión.");
       mostrarMensaje("Ya existe una cuenta con ese correo. Inicia sesión.");
+    };
+
+    const { data, error } = await sb.auth.signUp({
+      email: correo,
+      password: contrasena,
+      options: {
+        emailRedirectTo: new URL("cuenta.html", window.location.href).href,
+        data: {
+          nombre: String(datos.get("nombre")).trim(),
+          telefono: String(datos.get("telefono")).trim(),
+          direccion: String(datos.get("direccion")).trim(),
+          ciudad: String(datos.get("ciudad")).trim(),
+          codigo_postal: String(datos.get("codigoPostal")).trim()
+        }
+      }
+    });
+
+    if (error) {
+      if (/already|registered/i.test(error.message)) {
+        cuentaYaExiste();
+      } else {
+        mostrarMensaje(`No pudimos crear tu cuenta: ${error.message}`);
+      }
       return;
     }
 
-    const sal = crypto.getRandomValues(new Uint8Array(16));
-    const salHex = Array.from(sal, byte => byte.toString(16).padStart(2, "0")).join("");
-    const cuenta = {
-      nombre: String(datos.get("nombre")).trim(),
-      correo,
-      telefono: String(datos.get("telefono")).trim(),
-      direccion: String(datos.get("direccion")).trim(),
-      ciudad: String(datos.get("ciudad")).trim(),
-      codigoPostal: String(datos.get("codigoPostal")).trim(),
-      sal: salHex,
-      hashContrasena: await calcularHashContrasena(contrasena, sal)
-    };
-    const cuentas = cargarCuentas();
-    cuentas.push(cuenta);
-    guardarCuentas(cuentas);
-    localStorage.setItem(CLAVE_SESION, correo);
+    // Con la confirmación por correo activada, un correo repetido no da error: llega sin identidades
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      cuentaYaExiste();
+      return;
+    }
+
     formularioRegistro.reset();
-    mostrarMensaje("Cuenta de demostración creada. Tus datos de envío quedaron guardados en este navegador.");
-    mostrarPanel(cuenta);
+    if (data.session) {
+      const cuenta = await obtenerCuentaActiva();
+      mostrarMensaje("Cuenta creada. Tus datos de envío quedaron guardados.");
+      if (cuenta) await mostrarPanel(cuenta);
+    } else {
+      mostrarFormulario("acceso");
+      mostrarMensaje("Cuenta creada. Revisa tu correo y confirma tu cuenta para poder iniciar sesión.");
+    }
   });
 
   formularioAcceso.addEventListener("submit", async event => {
     event.preventDefault();
-    if (!crypto.subtle) {
-      mostrarMensaje("Para iniciar sesión, abre el sitio desde localhost o una conexión segura (HTTPS).");
+    const sb = obtenerSupabase();
+    if (!sb) {
+      mostrarMensaje(MENSAJE_SIN_CONFIGURAR);
       return;
     }
 
     const datos = new FormData(formularioAcceso);
     const correo = String(datos.get("correo")).trim().toLowerCase();
-    const cuenta = cargarCuentas().find(item => item.correo === correo);
-    if (!cuenta) {
-      mostrarErrorValidacion(document.getElementById("correoAcceso"), "No encontramos una cuenta con ese correo. Regístrate para continuar.");
-      mostrarMensaje("No encontramos una cuenta con ese correo. Regístrate para continuar.");
+    const { error } = await sb.auth.signInWithPassword({
+      email: correo,
+      password: String(datos.get("contrasena"))
+    });
+
+    if (error) {
+      if (/confirm/i.test(error.message)) {
+        mostrarMensaje("Confirma tu correo: te enviamos un enlace para activar tu cuenta.");
+      } else {
+        const texto = "El correo o la contraseña no son correctos. Inténtalo de nuevo.";
+        mostrarErrorValidacion(document.getElementById("contrasenaAcceso"), texto);
+        mostrarMensaje(texto);
+      }
       return;
     }
 
-    const hash = await calcularHashContrasena(String(datos.get("contrasena")), obtenerSalHexadecimal(cuenta.sal));
-    if (hash !== cuenta.hashContrasena) {
-      mostrarErrorValidacion(document.getElementById("contrasenaAcceso"), "La contraseña no es correcta. Inténtalo de nuevo.");
-      mostrarMensaje("La contraseña no es correcta. Inténtalo de nuevo.");
-      return;
-    }
-
-    localStorage.setItem(CLAVE_SESION, cuenta.correo);
+    const cuenta = await obtenerCuentaActiva();
     formularioAcceso.reset();
     mostrarMensaje("Sesión iniciada.");
-    mostrarPanel(cuenta);
+    if (cuenta) await mostrarPanel(cuenta);
   });
 
-  const cuentaActiva = obtenerCuentaActiva();
-  if (cuentaActiva) {
-    mostrarPanel(cuentaActiva);
-  } else {
-    mostrarFormulario("acceso");
-  }
+  (async () => {
+    if (!obtenerSupabase()) {
+      mostrarFormulario("acceso");
+      mostrarMensaje(MENSAJE_SIN_CONFIGURAR);
+      return;
+    }
+    const cuentaActiva = await obtenerCuentaActiva();
+    if (cuentaActiva) {
+      await mostrarPanel(cuentaActiva);
+    } else {
+      mostrarFormulario("acceso");
+    }
+  })();
 }
 
-function precargarDatosEnvio() {
-  const cuenta = obtenerCuentaActiva();
-  if (!cuenta) return;
+async function precargarDatosEnvio() {
+  const mensajeCompra = document.getElementById("mensajeCompra");
+  if (!document.getElementById("formCompra") || !mensajeCompra) return;
+
+  if (!obtenerSupabase()) {
+    mensajeCompra.classList.add("error-compra");
+    mensajeCompra.textContent = MENSAJE_SIN_CONFIGURAR;
+    return;
+  }
+
+  const cuenta = await obtenerCuentaActiva();
+  if (!cuenta) {
+    mostrarAvisoInicioSesion(mensajeCompra);
+    return;
+  }
 
   const valores = {
     nombreCompleto: cuenta.nombre,
@@ -617,182 +683,185 @@ function filtrarTodo() {
   }
 }
 
-/* INICIALIZACIÓN */
-document.addEventListener("DOMContentLoaded", () => {
-  actualizarContador();
-  inicializarValidacionFormularios();
-  inicializarCuenta();
-  precargarDatosEnvio();
-
+/* SEGUIMIENTO DE PEDIDO (pedido.html) */
+function inicializarSeguimientoPedido() {
   const panelPedido = document.getElementById("panelPedido");
-  if (panelPedido) {
-    const mensajeBusqueda = document.getElementById("mensajeBusqueda");
-    const numeroPedidoTitulo = document.getElementById("numeroPedidoTitulo");
-    const fechaPedido = document.getElementById("fechaPedido");
-    const trackerPedido = document.getElementById("trackerPedido");
-    const pasosPedido = Array.from(trackerPedido.querySelectorAll(".tracker-paso"));
-    const avancePedido = document.getElementById("avanzarEstado");
-    const historialPedido = document.getElementById("historialPedido");
-    const productosPedido = document.getElementById("productosPedido");
-    let pedidosGuardados = [];
-    let pedidoActual = null;
-    let etapaSeleccionada = 0;
+  if (!panelPedido) return;
 
-    const guardarPedidoActual = () => {
-      localStorage.setItem("pedidosRaices", JSON.stringify(pedidosGuardados));
-    };
+  const mensajeBusqueda = document.getElementById("mensajeBusqueda");
+  const numeroPedidoTitulo = document.getElementById("numeroPedidoTitulo");
+  const fechaPedido = document.getElementById("fechaPedido");
+  const trackerPedido = document.getElementById("trackerPedido");
+  const pasosPedido = Array.from(trackerPedido.querySelectorAll(".tracker-paso"));
+  const historialPedido = document.getElementById("historialPedido");
+  const productosPedido = document.getElementById("productosPedido");
+  let pedidoActual = null;
+  let etapaSeleccionada = 0;
 
-    const mostrarPedido = () => {
-      const estadoActual = pedidoActual.estadoActual;
-      const pasoSeleccionado = pasosPedido[etapaSeleccionada];
-      const tituloSeleccionado = pasoSeleccionado.querySelector("strong").textContent;
-      const historial = Array.isArray(pedidoActual.historial) ? pedidoActual.historial : [];
-      const progreso = pasosPedido.length > 1
-        ? Math.round((estadoActual / (pasosPedido.length - 1)) * 80)
-        : 0;
+  const mostrarMensajeBusqueda = (texto, esError = false, enlace = null) => {
+    mensajeBusqueda.replaceChildren(document.createTextNode(texto));
+    if (enlace) {
+      const vinculo = document.createElement("a");
+      vinculo.href = enlace.href;
+      vinculo.textContent = enlace.texto;
+      mensajeBusqueda.append(" ", vinculo);
+    }
+    mensajeBusqueda.classList.toggle("mensaje-busqueda-error", esError);
+  };
 
-      panelPedido.hidden = false;
-      numeroPedidoTitulo.textContent = pedidoActual.numero;
-      fechaPedido.textContent = formatearFecha(pedidoActual.fecha);
-      trackerPedido.style.setProperty("--tracker-progress", `${progreso}%`);
+  const mostrarPedido = () => {
+    const estadoActual = pedidoActual.estadoActual;
+    const pasoSeleccionado = pasosPedido[etapaSeleccionada];
+    const tituloSeleccionado = pasoSeleccionado.querySelector("strong").textContent;
+    const historial = Array.isArray(pedidoActual.historial) ? pedidoActual.historial : [];
+    const progreso = pasosPedido.length > 1
+      ? Math.round((estadoActual / (pasosPedido.length - 1)) * 80)
+      : 0;
 
-      pasosPedido.forEach((paso, index) => {
-        paso.classList.toggle("paso-completado", index < estadoActual);
-        paso.classList.toggle("paso-actual", index === estadoActual);
-        paso.classList.toggle("paso-pendiente", index > estadoActual);
-        paso.classList.toggle("paso-seleccionado", index === etapaSeleccionada);
-        paso.setAttribute("aria-pressed", index === etapaSeleccionada ? "true" : "false");
-
-        if (index === estadoActual) {
-          paso.setAttribute("aria-current", "step");
-        } else {
-          paso.removeAttribute("aria-current");
-        }
-
-        const ultimoEvento = historial.slice().reverse().find(evento => evento.estado === index);
-        paso.querySelector("small").textContent = ultimoEvento
-          ? formatearFecha(ultimoEvento.fecha)
-          : "Pendiente";
-      });
-
-      const tituloActual = pasosPedido[estadoActual].querySelector("strong").textContent;
-      document.getElementById("estadoPedido").textContent = estadoActual === pasosPedido.length - 1
-        ? "¡Pedido entregado!"
-        : `Estado actual: ${tituloActual}`;
-      document.getElementById("etapaConsultada").textContent = `Etapa seleccionada: ${tituloSeleccionado}`;
-      document.getElementById("descripcionPedido").textContent = pasoSeleccionado.dataset.detalle;
-      document.getElementById("ubicacionPedido").textContent = pasoSeleccionado.dataset.ubicacion;
-
-      historialPedido.replaceChildren();
-      historial.slice().reverse().forEach(evento => {
-        const paso = pasosPedido[evento.estado];
-        if (!paso) return;
-
-        const elemento = document.createElement("div");
-        const titulo = document.createElement("strong");
-        const fecha = document.createElement("small");
-        elemento.className = "timeline-item";
-        titulo.textContent = paso.querySelector("strong").textContent;
-        fecha.textContent = formatearFecha(evento.fecha);
-        elemento.append(titulo, fecha);
-        historialPedido.append(elemento);
-      });
-
-      productosPedido.replaceChildren();
-      pedidoActual.items.forEach(item => {
-        const fila = document.createElement("div");
-        const detalle = document.createElement("div");
-        const nombre = document.createElement("strong");
-        const clave = document.createElement("small");
-        const precio = document.createElement("span");
-
-        fila.className = "pedido-producto";
-        detalle.className = "pedido-producto-detalle";
-        nombre.textContent = item.nombre;
-        clave.textContent = `Clave: ${item.clave || "sin asignar"}`;
-        precio.textContent = `$${item.precio}`;
-        detalle.append(nombre, clave);
-        fila.append(crearImagenProducto(item, "pedido-producto-foto"), detalle, precio);
-        productosPedido.append(fila);
-      });
-      document.getElementById("totalPedido").textContent = `Total: $${pedidoActual.total}`;
-
-      const siguientePaso = pasosPedido[estadoActual + 1];
-      avancePedido.disabled = !siguientePaso;
-      avancePedido.innerHTML = siguientePaso
-        ? `Avanzar a ${siguientePaso.querySelector("strong").textContent} <span aria-hidden="true">→</span>`
-        : "Pedido entregado ✓";
-    };
-
-    const buscarPedido = numero => {
-      const numeroBuscado = numero.trim().toLocaleUpperCase();
-      pedidosGuardados = cargarPedidos();
-      pedidoActual = pedidosGuardados.find(pedido =>
-        pedido.numero.toLocaleUpperCase() === numeroBuscado
-      );
-
-      if (!pedidoActual) {
-        panelPedido.hidden = true;
-        mensajeBusqueda.textContent = "No pudimos cargar ese pedido. Finaliza una compra para ver su seguimiento aquí.";
-        mensajeBusqueda.classList.add("mensaje-busqueda-error");
-        return;
-      }
-
-      localStorage.setItem("ultimoPedido", pedidoActual.numero);
-      const ultimoEstado = pasosPedido.length - 1;
-      const estadoGuardado = Number.isInteger(pedidoActual.estadoActual)
-        ? Math.min(Math.max(pedidoActual.estadoActual, 0), ultimoEstado)
-        : 0;
-      pedidoActual.estadoActual = estadoGuardado;
-      pedidoActual.historial = Array.isArray(pedidoActual.historial) ? pedidoActual.historial : [];
-      const avanzoEstado = pedidoActual.estadoActual < ultimoEstado;
-
-      if (avanzoEstado) {
-        pedidoActual.estadoActual += 1;
-        pedidoActual.historial.push({
-          estado: pedidoActual.estadoActual,
-          fecha: new Date().toISOString()
-        });
-      }
-
-      etapaSeleccionada = pedidoActual.estadoActual;
-      guardarPedidoActual();
-      mensajeBusqueda.textContent = avanzoEstado
-        ? "Pedido encontrado. El seguimiento avanzó una etapa."
-        : "Pedido encontrado. El pedido ya está entregado.";
-      mensajeBusqueda.classList.remove("mensaje-busqueda-error");
-      mostrarPedido();
-    };
+    panelPedido.hidden = false;
+    numeroPedidoTitulo.textContent = pedidoActual.numero;
+    fechaPedido.textContent = formatearFecha(pedidoActual.fecha);
+    trackerPedido.style.setProperty("--tracker-progress", `${progreso}%`);
 
     pasosPedido.forEach((paso, index) => {
-      paso.addEventListener("click", () => {
-        if (!pedidoActual) return;
-        etapaSeleccionada = index;
-        mostrarPedido();
-      });
+      paso.classList.toggle("paso-completado", index < estadoActual);
+      paso.classList.toggle("paso-actual", index === estadoActual);
+      paso.classList.toggle("paso-pendiente", index > estadoActual);
+      paso.classList.toggle("paso-seleccionado", index === etapaSeleccionada);
+      paso.setAttribute("aria-pressed", index === etapaSeleccionada ? "true" : "false");
+
+      if (index === estadoActual) {
+        paso.setAttribute("aria-current", "step");
+      } else {
+        paso.removeAttribute("aria-current");
+      }
+
+      const ultimoEvento = historial.slice().reverse().find(evento => evento.estado === index);
+      paso.querySelector("small").textContent = ultimoEvento
+        ? formatearFecha(ultimoEvento.fecha)
+        : "Pendiente";
     });
 
-    avancePedido.addEventListener("click", () => {
-      if (!pedidoActual || pedidoActual.estadoActual >= pasosPedido.length - 1) return;
-      pedidoActual.estadoActual += 1;
-      pedidoActual.historial.push({
-        estado: pedidoActual.estadoActual,
-        fecha: new Date().toISOString()
+    const tituloActual = pasosPedido[estadoActual].querySelector("strong").textContent;
+    document.getElementById("estadoPedido").textContent = estadoActual === pasosPedido.length - 1
+      ? "¡Pedido entregado!"
+      : `Estado actual: ${tituloActual}`;
+    document.getElementById("etapaConsultada").textContent = `Etapa seleccionada: ${tituloSeleccionado}`;
+    document.getElementById("descripcionPedido").textContent = pasoSeleccionado.dataset.detalle;
+    document.getElementById("ubicacionPedido").textContent = pasoSeleccionado.dataset.ubicacion;
+
+    historialPedido.replaceChildren();
+    historial.slice().reverse().forEach(evento => {
+      const paso = pasosPedido[evento.estado];
+      if (!paso) return;
+
+      const elemento = document.createElement("div");
+      const titulo = document.createElement("strong");
+      const fecha = document.createElement("small");
+      elemento.className = "timeline-item";
+      titulo.textContent = paso.querySelector("strong").textContent;
+      fecha.textContent = formatearFecha(evento.fecha);
+      elemento.append(titulo, fecha);
+      historialPedido.append(elemento);
+    });
+
+    productosPedido.replaceChildren();
+    pedidoActual.items.forEach(item => {
+      const fila = document.createElement("div");
+      const detalle = document.createElement("div");
+      const nombre = document.createElement("strong");
+      const clave = document.createElement("small");
+      const precio = document.createElement("span");
+
+      fila.className = "pedido-producto";
+      detalle.className = "pedido-producto-detalle";
+      nombre.textContent = item.nombre;
+      clave.textContent = `Clave: ${item.clave || "sin asignar"}`
+        + (item.cantidad > 1 ? ` · Cantidad: ${item.cantidad}` : "");
+      precio.textContent = `$${item.precio * item.cantidad}`;
+      detalle.append(nombre, clave);
+      fila.append(crearImagenProducto(item, "pedido-producto-foto"), detalle, precio);
+      productosPedido.append(fila);
+    });
+    document.getElementById("totalPedido").textContent = `Total: $${pedidoActual.total}`;
+  };
+
+  const cargarPedido = async numero => {
+    panelPedido.hidden = true;
+    const sb = obtenerSupabase();
+    if (!sb) {
+      mostrarMensajeBusqueda(MENSAJE_SIN_CONFIGURAR, true);
+      return;
+    }
+
+    mostrarMensajeBusqueda("Consultando tu pedido…");
+    const cuenta = await obtenerCuentaActiva();
+    if (!cuenta) {
+      mostrarMensajeBusqueda("Inicia sesión para ver el seguimiento de tus pedidos.", false, {
+        href: "cuenta.html",
+        texto: "Ir a mi cuenta"
       });
-      etapaSeleccionada = pedidoActual.estadoActual;
-      guardarPedidoActual();
+      return;
+    }
+
+    let consulta = sb
+      .from("pedidos")
+      .select("numero, creado_en, total, estado_actual, historial, detalle_pedido(producto_clave, cantidad, precio_unitario, productos(nombre))")
+      .order("creado_en", { ascending: false })
+      .limit(1);
+    if (numero) consulta = consulta.eq("numero", numero.trim().toUpperCase());
+
+    const { data, error } = await consulta;
+    if (error) {
+      mostrarMensajeBusqueda("No pudimos cargar tu pedido. Inténtalo de nuevo más tarde.", true);
+      return;
+    }
+
+    const fila = data && data[0];
+    if (!fila) {
+      mostrarMensajeBusqueda(numero
+        ? "No encontramos ese pedido en tu cuenta."
+        : "Todavía no tienes pedidos. Cuando confirmes una compra, su seguimiento aparecerá aquí.", Boolean(numero));
+      return;
+    }
+
+    const ultimoEstado = pasosPedido.length - 1;
+    pedidoActual = {
+      numero: fila.numero,
+      fecha: fila.creado_en,
+      estadoActual: Math.min(Math.max(Number(fila.estado_actual) || 0, 0), ultimoEstado),
+      historial: Array.isArray(fila.historial) ? fila.historial : [],
+      total: Number(fila.total),
+      items: (fila.detalle_pedido || []).map(detalle => {
+        const catalogo = productosCatalogo.find(producto => producto.clave === detalle.producto_clave) || {};
+        return {
+          clave: detalle.producto_clave,
+          nombre: detalle.productos?.nombre || catalogo.nombre || `Producto ${detalle.producto_clave}`,
+          imagen: catalogo.imagen,
+          alt: catalogo.alt,
+          precio: Number(detalle.precio_unitario),
+          cantidad: detalle.cantidad
+        };
+      })
+    };
+    etapaSeleccionada = pedidoActual.estadoActual;
+    mostrarMensajeBusqueda(numero ? "Pedido encontrado." : "Mostrando tu compra más reciente.");
+    mostrarPedido();
+  };
+
+  pasosPedido.forEach((paso, index) => {
+    paso.addEventListener("click", () => {
+      if (!pedidoActual) return;
+      etapaSeleccionada = index;
       mostrarPedido();
     });
+  });
 
-    const numeroInicial = new URLSearchParams(window.location.search).get("numero")
-      || localStorage.getItem("ultimoPedido");
-    if (numeroInicial) {
-      buscarPedido(numeroInicial);
-    } else {
-      mensajeBusqueda.textContent = "Cuando confirmes una compra, su número y seguimiento aparecerán aquí.";
-    }
-  }
+  cargarPedido(new URLSearchParams(window.location.search).get("numero"));
+}
 
+/* FINALIZAR COMPRA (compra.html) */
+function inicializarFormularioCompra() {
   const metodoPago = document.getElementById("metodoPago");
   if (metodoPago) {
     const seccionesPago = {
@@ -815,78 +884,141 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const formulario = document.getElementById("formCompra");
-  if (formulario) {
-    formulario.addEventListener("submit", event => {
-      event.preventDefault();
-      const mensajeCompra = document.getElementById("mensajeCompra");
-      if (carrito.length === 0) {
-        mensajeCompra.textContent = "Agrega al menos un producto antes de confirmar el pedido.";
-        mensajeCompra.classList.add("error-compra");
+  if (!formulario) return;
+
+  formulario.addEventListener("submit", async event => {
+    event.preventDefault();
+    const mensajeCompra = document.getElementById("mensajeCompra");
+    const botonConfirmar = formulario.querySelector("button[type='submit']");
+    const mostrarErrorCompra = texto => {
+      mensajeCompra.classList.add("error-compra");
+      mensajeCompra.textContent = texto;
+      botonConfirmar.disabled = false;
+    };
+
+    if (carrito.length === 0) {
+      mostrarErrorCompra("Agrega al menos un producto antes de confirmar el pedido.");
+      return;
+    }
+
+    const sb = obtenerSupabase();
+    if (!sb) {
+      mostrarErrorCompra(MENSAJE_SIN_CONFIGURAR);
+      return;
+    }
+
+    botonConfirmar.disabled = true;
+    const cuenta = await obtenerCuentaActiva();
+    if (!cuenta) {
+      mostrarAvisoInicioSesion(mensajeCompra);
+      botonConfirmar.disabled = false;
+      return;
+    }
+
+    // Se agrupan las piezas repetidas: [{ clave: "001", cantidad: 2 }, ...]
+    const cantidades = new Map();
+    for (const item of carrito) {
+      if (!item.clave) {
+        mostrarErrorCompra(`"${item.nombre}" no tiene clave de producto. Quítalo del carrito y vuelve a agregarlo desde el catálogo.`);
         return;
       }
+      cantidades.set(item.clave, (cantidades.get(item.clave) || 0) + 1);
+    }
+    const items = Array.from(cantidades, ([clave, cantidad]) => ({ clave, cantidad }));
 
-      const pedidos = cargarPedidos();
-      const numeroPedido = generarNumeroPedido(pedidos);
-      const fechaPedido = new Date().toISOString();
-      const total = carrito.reduce((suma, item) => suma + item.precio, 0);
-      const totalFinal = carrito.length >= 3 ? Math.round(total * 0.9) : total;
-      const cuentaActiva = obtenerCuentaActiva();
-      const cliente = {
-        nombre: document.getElementById("nombreCompleto").value.trim(),
-        correo: document.getElementById("correo").value.trim(),
-        telefono: document.getElementById("telefono").value.trim(),
-        direccion: document.getElementById("direccion").value.trim(),
-        ciudad: document.getElementById("ciudad").value.trim(),
-        codigoPostal: document.getElementById("codigoPostal").value.trim()
-      };
-      const pedido = {
-        numero: numeroPedido,
-        fecha: fechaPedido,
-        estadoActual: 0,
-        historial: [{ estado: 0, fecha: fechaPedido }],
-        items: carrito.map(item => ({ ...item })),
-        total: totalFinal,
-        cliente,
-        cuentaEmail: cuentaActiva?.correo || null
-      };
+    const cliente = {
+      nombre: document.getElementById("nombreCompleto").value.trim(),
+      telefono: document.getElementById("telefono").value.trim(),
+      direccion: document.getElementById("direccion").value.trim(),
+      ciudad: document.getElementById("ciudad").value.trim(),
+      codigoPostal: document.getElementById("codigoPostal").value.trim()
+    };
+    const direccionEnvio = `${cliente.nombre}, ${cliente.direccion}, ${cliente.ciudad}, C.P. ${cliente.codigoPostal}, Tel. ${cliente.telefono}`;
 
-      if (cuentaActiva) {
-        cuentaActiva.nombre = cliente.nombre;
-        cuentaActiva.telefono = cliente.telefono;
-        cuentaActiva.direccion = cliente.direccion;
-        cuentaActiva.ciudad = cliente.ciudad;
-        cuentaActiva.codigoPostal = cliente.codigoPostal;
-        guardarCuentas(cargarCuentas().map(cuenta =>
-          cuenta.correo === cuentaActiva.correo ? cuentaActiva : cuenta
-        ));
-      }
-
-      pedidos.push(pedido);
-      localStorage.setItem("pedidosRaices", JSON.stringify(pedidos));
-      localStorage.setItem("ultimoPedido", numeroPedido);
-
-      const metodoSeleccionado = metodoPago.options[metodoPago.selectedIndex].text;
-      mensajeCompra.classList.remove("error-compra");
-      mensajeCompra.innerHTML = `
-        <section class="confirmacion-compra">
-          <span class="confirmacion-icono" aria-hidden="true">✓</span>
-          <div>
-            <h2>Pedido de demostración registrado</h2>
-            <p>Método seleccionado: <strong>${metodoSeleccionado}</strong>. No se realizó ningún cobro.</p>
-            <p>Tu número de pedido es: <strong>${numeroPedido}</strong></p>
-            <a href="pedido.html?numero=${encodeURIComponent(numeroPedido)}" class="btn-primario">Ver seguimiento ahora</a>
-            <a href="catalogo.html" class="btn-primario">Volver al catálogo</a>
-          </div>
-        </section>
-      `;
-      formulario.querySelector("button[type='submit']").disabled = true;
-      localStorage.removeItem("carrito");
-      carrito = [];
-      actualizarContador();
-      formulario.reset();
-      if (metodoPago) {
-        metodoPago.dispatchEvent(new Event("change"));
-      }
+    // El precio y el descuento los calcula la base de datos, no el navegador.
+    // Los datos de tarjeta de esta demostración nunca se envían ni se guardan.
+    const { data: numeroPedido, error } = await sb.rpc("crear_pedido", {
+      p_items: items,
+      p_direccion_envio: direccionEnvio,
+      p_metodo_pago: metodoPago.value
     });
-  }
+    if (error) {
+      mostrarErrorCompra(`No pudimos registrar tu pedido: ${error.message}`);
+      return;
+    }
+
+    // Se actualizan los datos de envío guardados en la cuenta (si falla, el pedido ya quedó registrado)
+    await sb.from("usuarios").update({
+      nombre: cliente.nombre,
+      telefono: cliente.telefono,
+      direccion: cliente.direccion,
+      ciudad: cliente.ciudad,
+      codigo_postal: cliente.codigoPostal
+    }).eq("id", cuenta.id);
+
+    const metodoSeleccionado = metodoPago.options[metodoPago.selectedIndex].text;
+    mensajeCompra.classList.remove("error-compra");
+    mensajeCompra.innerHTML = `
+      <section class="confirmacion-compra">
+        <span class="confirmacion-icono" aria-hidden="true">✓</span>
+        <div>
+          <h2>Pedido de demostración registrado</h2>
+          <p>Método seleccionado: <strong>${metodoSeleccionado}</strong>. No se realizó ningún cobro.</p>
+          <p>Tu número de pedido es: <strong>${numeroPedido}</strong></p>
+          <a href="pedido.html?numero=${encodeURIComponent(numeroPedido)}" class="btn-primario">Ver seguimiento ahora</a>
+          <a href="catalogo.html" class="btn-primario">Volver al catálogo</a>
+        </div>
+      </section>
+    `;
+    localStorage.removeItem("carrito");
+    carrito = [];
+    actualizarContador();
+    formulario.reset();
+    if (metodoPago) {
+      metodoPago.dispatchEvent(new Event("change"));
+    }
+  });
+}
+
+/* FORMULARIO DE CONTACTO (contacto.html) */
+function inicializarFormularioContacto() {
+  const formulario = document.getElementById("formContacto");
+  if (!formulario) return;
+
+  formulario.addEventListener("submit", async event => {
+    event.preventDefault();
+    const sb = obtenerSupabase();
+    if (!sb) {
+      mostrarToast("⚠️ El formulario todavía no está conectado a la base de datos");
+      return;
+    }
+
+    const boton = formulario.querySelector("button[type='submit']");
+    const datos = new FormData(formulario);
+    boton.disabled = true;
+    const { error } = await sb.from("mensajes_contacto").insert({
+      nombre: String(datos.get("nombre")).trim(),
+      correo: String(datos.get("correo")).trim(),
+      mensaje: String(datos.get("mensaje")).trim()
+    });
+    boton.disabled = false;
+
+    if (error) {
+      mostrarToast("❌ No pudimos enviar tu mensaje. Inténtalo de nuevo.");
+      return;
+    }
+    mostrarToast("✅ Mensaje enviado. Te responderemos pronto.");
+    formulario.reset();
+  });
+}
+
+/* INICIALIZACIÓN */
+document.addEventListener("DOMContentLoaded", () => {
+  actualizarContador();
+  inicializarValidacionFormularios();
+  inicializarCuenta();
+  precargarDatosEnvio();
+  inicializarSeguimientoPedido();
+  inicializarFormularioCompra();
+  inicializarFormularioContacto();
 });
