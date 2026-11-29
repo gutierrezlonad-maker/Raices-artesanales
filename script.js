@@ -84,8 +84,68 @@ function mostrarToast(mensaje) {
   }, 3200);
 }
 
+/* STOCK: piezas disponibles por clave. Solo se llena si Supabase responde;
+   si no responde, el catálogo funciona igual y la base de datos revisa al comprar. */
+const stockCatalogo = {};
+const STOCK_POCAS_PIEZAS = 5;
+
+function marcarStockEnTarjeta(tarjeta) {
+  const clave = tarjeta.dataset.clave;
+  const piezas = stockCatalogo[clave];
+  if (!Number.isInteger(piezas)) return;
+  const boton = tarjeta.querySelector(".producto-info button");
+  const precio = tarjeta.querySelector(".producto-precio");
+  tarjeta.querySelectorAll(".aviso-stock").forEach(el => el.remove());
+
+  if (piezas <= 0) {
+    tarjeta.classList.add("producto-agotado");
+    if (boton) {
+      boton.disabled = true;
+      boton.textContent = "Agotado";
+      boton.style.opacity = "0.55";
+      boton.style.cursor = "not-allowed";
+    }
+  }
+  if (piezas <= STOCK_POCAS_PIEZAS && precio) {
+    const aviso = document.createElement("span");
+    aviso.className = "aviso-stock";
+    aviso.textContent = piezas <= 0 ? "Agotado por el momento" : `¡Quedan solo ${piezas}!`;
+    aviso.style.cssText = `display:block;font-weight:700;margin:4px 0;color:${piezas <= 0 ? "#a12626" : "#b45309"}`;
+    precio.insertAdjacentElement("afterend", aviso);
+  }
+}
+
+async function cargarStockCatalogo() {
+  const tarjetas = document.querySelectorAll(".producto-card[data-clave]");
+  if (tarjetas.length === 0) return;
+  const sb = obtenerSupabase();
+  if (!sb) return;
+  try {
+    const { data, error } = await sb.from("productos").select("clave, stock");
+    if (error || !Array.isArray(data)) return;
+    data.forEach(p => {
+      if (Number.isInteger(p.stock)) stockCatalogo[p.clave] = p.stock;
+    });
+  } catch (error) {
+    return;
+  }
+  tarjetas.forEach(marcarStockEnTarjeta);
+}
+
 /* AGREGAR AL CARRITO */
 function agregarCarrito(nombre, precio, clave) {
+  const piezas = stockCatalogo[clave];
+  if (Number.isInteger(piezas)) {
+    const enCarrito = carrito.filter(item => item.clave === clave).length;
+    if (piezas <= 0) {
+      mostrarToast(`"${nombre}" está agotado por el momento`);
+      return;
+    }
+    if (enCarrito >= piezas) {
+      mostrarToast(`Ya tienes en tu carrito todas las piezas disponibles de "${nombre}" (${piezas})`);
+      return;
+    }
+  }
   const producto = productosCatalogo.find(item => item.clave === clave);
   carrito.push(producto ? { ...producto, nombre, precio } : { nombre, precio, clave });
   localStorage.setItem("carrito", JSON.stringify(carrito));
@@ -1039,4 +1099,5 @@ document.addEventListener("DOMContentLoaded", () => {
   inicializarSeguimientoPedido();
   inicializarFormularioCompra();
   inicializarFormularioContacto();
+  cargarStockCatalogo();
 });

@@ -81,6 +81,9 @@
     button.peligro { background: transparent; color: var(--error); border: 1.5px solid var(--error); }
     button.peligro:hover { background: rgba(179, 38, 30, .08); }
     button.chico { padding: 6px 14px; font-size: .85rem; }
+    .stock-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+    .stock-fila input { width: 92px; padding: 6px 10px; margin: 0; }
+    .etiqueta.rojo { background: #f9dcdc; color: #a12626; }
 
     .mensaje { margin-top: 14px; font-size: .92rem; color: var(--naranja); }
 
@@ -495,6 +498,25 @@
     }
 
     /* ================= PRODUCTOS ================= */
+    const STOCK_BAJO = 5;
+    const hayStock = p => Number.isInteger(p.stock);
+
+    function etiquetaStock(p) {
+      if (!hayStock(p)) return '<span class="etiqueta gris">Sin inventario</span>';
+      if (p.stock <= 0) return '<span class="etiqueta rojo">Agotado</span>';
+      if (p.stock <= STOCK_BAJO) return `<span class="etiqueta naranja">Quedan ${p.stock}</span>`;
+      return `<span class="etiqueta">Stock: ${p.stock}</span>`;
+    }
+
+    function controlStock(p) {
+      if (!hayStock(p)) return '<div class="meta" style="margin-top:6px">Falta ejecutar la migración 03 en Supabase para manejar el stock.</div>';
+      return `
+        <div class="stock-fila">
+          <input type="number" step="1" inputmode="numeric" placeholder="+ piezas" aria-label="Piezas a sumar de ${esc(p.nombre)}" data-stock-input="${esc(p.clave)}">
+          <button type="button" class="sec chico" data-sumar-stock="${esc(p.clave)}">Sumar al stock</button>
+        </div>`;
+    }
+
     function vistaProductos() {
       const filas = datos.productos.map(p => `
         <article class="tarjeta fila-item">
@@ -503,7 +525,9 @@
             <h3>${esc(p.nombre)} <span class="meta">· Clave ${esc(p.clave)}</span></h3>
             <div class="meta">${esc(p.paises?.emoji || "")} ${esc(p.paises?.nombre || "")}${p.artesano ? " · " + esc(p.artesano) : ""}</div>
             <div style="margin-top:4px"><strong>${dinero(p.precio)}</strong>${p.precio_aproximado ? ' <span class="meta">(aprox.)</span>' : ""}
-              ${p.activo ? '<span class="etiqueta verde">Visible</span>' : '<span class="etiqueta gris">Desactivado</span>'}</div>
+              ${p.activo ? '<span class="etiqueta verde">Visible</span>' : '<span class="etiqueta gris">Desactivado</span>'}
+              ${etiquetaStock(p)}</div>
+            ${controlStock(p)}
           </div>
           <div class="acciones">
             <button type="button" class="sec chico" data-editar-producto="${esc(p.clave)}">Editar</button>
@@ -514,7 +538,37 @@
       return `
         <div class="encabezado-seccion"><h2>Productos (${datos.productos.length})</h2>
           <button type="button" data-nuevo="producto">+ Nuevo producto</button></div>
+        ${resumenStock()}
         ${filas || '<p class="vacio">Todavía no hay productos.</p>'}`;
+    }
+
+    function resumenStock() {
+      const agotados = datos.productos.filter(p => hayStock(p) && p.stock <= 0);
+      const bajos = datos.productos.filter(p => hayStock(p) && p.stock > 0 && p.stock <= STOCK_BAJO);
+      if (!agotados.length && !bajos.length) return "";
+      const partes = [];
+      if (agotados.length) partes.push(`<strong>${agotados.length}</strong> agotado${agotados.length > 1 ? "s" : ""}: ${agotados.map(p => esc(p.nombre)).join(", ")}`);
+      if (bajos.length) partes.push(`<strong>${bajos.length}</strong> con pocas piezas: ${bajos.map(p => `${esc(p.nombre)} (${p.stock})`).join(", ")}`);
+      return `<div class="tarjeta" style="margin-bottom:12px">⚠️ ${partes.join(" · ")}</div>`;
+    }
+
+    async function sumarStock(clave) {
+      const campo = document.querySelector(`[data-stock-input="${CSS.escape(clave)}"]`);
+      const cambio = Number(campo && campo.value);
+      if (!campo || !campo.value.trim() || !Number.isInteger(cambio) || cambio === 0) {
+        avisar("Escribe cuántas piezas sumar (un número entero; con signo menos para restar).", true);
+        if (campo) campo.focus();
+        return;
+      }
+      const { data, error } = await sb.rpc("ajustar_stock", { p_clave: clave, p_cambio: cambio });
+      if (error) {
+        const falta = /ajustar_stock|schema cache|could not find/i.test(error.message || "");
+        avisar(falta ? "Falta ejecutar la migración 03 en Supabase." : textoError(error), true);
+        return;
+      }
+      await cargar("productos"); dibujar();
+      const p = datos.productos.find(x => x.clave === clave);
+      avisar(`${p ? p.nombre : "Producto"}: ahora hay ${data} pieza${data === 1 ? "" : "s"}.`);
     }
 
     function siguienteClave() {
@@ -557,6 +611,10 @@
           </div>
           <label for="fNombre">Nombre</label>
           <input id="fNombre" name="nombre" type="text" maxlength="150" required value="${esc(p ? p.nombre : "")}">
+          ${p
+            ? `<div class="ayuda">Stock actual: <strong>${hayStock(p) ? p.stock : "—"}</strong>. Para cambiarlo usa "Sumar al stock" en la lista (así no se pisa con una compra que ocurra al mismo tiempo).</div>`
+            : `<label for="fStock">Piezas disponibles (stock)</label>
+               <input id="fStock" name="stock" type="number" min="0" step="1" required value="0">`}
           <div class="dos-col">
             <div><label for="fPais">País</label><select id="fPais" name="pais_id" required>${opcionesPaises(p ? p.pais_id : "")}</select></div>
             <div><label for="fArtesanoId">Comunidad / región</label><select id="fArtesanoId" name="artesano_id">${artesanos}</select></div>
@@ -579,6 +637,12 @@
       if (!Number.isFinite(precio) || precio < 0) throw new Error("Escribe un precio válido.");
       if (!f.nombre.value.trim()) throw new Error("Escribe el nombre del producto.");
 
+      let stock = null;
+      if (!contexto.editando) {
+        stock = Number(f.stock.value);
+        if (!Number.isInteger(stock) || stock < 0) throw new Error("El stock debe ser un número entero de 0 o más.");
+      }
+
       const imagen = await resolverImagen(f, "productos", contexto.imagenActual);
       const fila = {
         nombre: f.nombre.value.trim(),
@@ -593,7 +657,7 @@
       };
       const { error } = contexto.editando
         ? await sb.from("productos").update(fila).eq("clave", contexto.editando)
-        : await sb.from("productos").insert({ clave, ...fila });
+        : await sb.from("productos").insert({ clave, ...fila, stock });
       if (error) throw error;
       await cargar("productos");
     }
@@ -917,6 +981,7 @@
       else if (d.editarPais) abrirFormPais(d.editarPais);
       else if (d.editarArtesano) abrirFormArtesano(d.editarArtesano);
       else if (d.alternarProducto) alternarProducto(d.alternarProducto);
+      else if (d.sumarStock) sumarStock(d.sumarStock);
       else if (d.borrarProducto) borrarProducto(d.borrarProducto);
       else if (d.borrarPais) borrarPais(d.borrarPais);
       else if (d.borrarArtesano) borrarArtesano(d.borrarArtesano);
@@ -924,6 +989,13 @@
       else if (d.alternarMensaje) alternarMensaje(d.alternarMensaje);
       else if (d.borrarMensaje) borrarMensaje(d.borrarMensaje);
       else if (d.recargar) cargar(d.recargar).then(dibujar);
+    });
+
+    $("#contenido").addEventListener("keydown", evento => {
+      if (evento.key === "Enter" && evento.target.dataset && evento.target.dataset.stockInput) {
+        evento.preventDefault();
+        sumarStock(evento.target.dataset.stockInput);
+      }
     });
 
     $("#contenido").addEventListener("input", evento => {
