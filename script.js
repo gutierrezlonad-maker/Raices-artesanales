@@ -409,11 +409,13 @@ async function obtenerCuentaActiva() {
   };
 }
 
-async function cargarPedidosCuenta() {
+async function cargarPedidosCuenta(usuarioId) {
   const sb = obtenerSupabase();
+  // El filtro por cliente es necesario: una cuenta de administradora puede ver todos los pedidos
   const { data, error } = await sb
     .from("pedidos")
     .select("numero, creado_en, total, estado_actual, detalle_pedido(producto_clave, cantidad, productos(nombre))")
+    .eq("usuario_id", usuarioId)
     .order("creado_en", { ascending: false });
   if (error) throw error;
   return data || [];
@@ -455,7 +457,7 @@ function inicializarCuenta() {
 
     let pedidosCuenta = [];
     try {
-      pedidosCuenta = await cargarPedidosCuenta();
+      pedidosCuenta = await cargarPedidosCuenta(cuenta.id);
     } catch (error) {
       const fallo = document.createElement("p");
       fallo.textContent = "No pudimos cargar tu historial de compras. Inténtalo de nuevo más tarde.";
@@ -807,6 +809,7 @@ function inicializarSeguimientoPedido() {
     let consulta = sb
       .from("pedidos")
       .select("numero, creado_en, total, estado_actual, historial, detalle_pedido(producto_clave, cantidad, precio_unitario, productos(nombre))")
+      .eq("usuario_id", cuenta.id)
       .order("creado_en", { ascending: false })
       .limit(1);
     if (numero) consulta = consulta.eq("numero", numero.trim().toUpperCase());
