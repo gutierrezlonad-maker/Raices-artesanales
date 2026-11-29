@@ -452,6 +452,19 @@ function inicializarCuenta() {
       ? `${cuenta.direccion}, ${cuenta.ciudad}, C.P. ${cuenta.codigoPostal}`
       : "Todavía no has guardado una dirección.";
 
+    // Botón al panel: solo aparece si la cuenta está en la tabla admins (la base de datos lo confirma)
+    const enlaceAdmin = document.getElementById("enlaceAdmin");
+    if (enlaceAdmin) {
+      enlaceAdmin.hidden = true;
+      try {
+        const sbAdmin = obtenerSupabase();
+        const { data: esAdmin } = sbAdmin ? await sbAdmin.rpc("es_admin") : { data: false };
+        enlaceAdmin.hidden = esAdmin !== true;
+      } catch (error) {
+        enlaceAdmin.hidden = true;
+      }
+    }
+
     const listaPedidos = document.getElementById("pedidosCuenta");
     listaPedidos.replaceChildren();
 
@@ -516,6 +529,8 @@ function inicializarCuenta() {
   document.getElementById("cerrarSesion").addEventListener("click", async () => {
     const sb = obtenerSupabase();
     if (sb) await sb.auth.signOut();
+    const enlaceAdmin = document.getElementById("enlaceAdmin");
+    if (enlaceAdmin) enlaceAdmin.hidden = true;
     mostrarFormulario("acceso");
     mostrarMensaje("Cerraste sesión.");
   });
