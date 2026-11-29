@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel de administración - Raíces Artesanales</title>
+  <style>
+    :root {
+      --crema: #f5ebdd;
+      --superficie: #fffaf3;
+      --azul: #241da8;
+      --azul-hover: #1c168c;
+      --naranja: #b04a04;
+      --borde: #e2d3bd;
+      --texto: #2b2540;
+      --suave: #6d6680;
+      --ok: #1f7a3d;
+      --error: #b3261e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      background: var(--crema);
+      color: var(--texto);
+      line-height: 1.45;
+    }
+    [hidden] { display: none !important; }
+    h1, h2, h3 { margin: 0; color: var(--azul); }
+    a { color: var(--azul); }
+
+    /* ---------- Entrada ---------- */
+    .login-caja {
+      max-width: 400px;
+      margin: 12vh auto 0;
+      padding: 28px 24px;
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: 16px;
+      box-shadow: 0 8px 28px rgba(36, 29, 168, .08);
+    }
+    .login-caja h1 { font-size: 1.5rem; margin-bottom: 4px; }
+    .login-caja p { margin: 0 0 18px; color: var(--suave); font-size: .95rem; }
+
+    /* ---------- Formularios ---------- */
+    label { display: block; font-weight: 600; font-size: .88rem; margin: 12px 0 4px; }
+    input[type=text], input[type=email], input[type=password], input[type=number],
+    input[type=search], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font: inherit;
+      color: inherit;
+      background: #fff;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+    }
+    input:focus, select:focus, textarea:focus, button:focus-visible {
+      outline: 3px solid rgba(36, 29, 168, .25);
+      outline-offset: 1px;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .check { display: flex; align-items: center; gap: 8px; font-weight: 500; margin-top: 14px; }
+    .check input { width: 18px; height: 18px; }
+    .ayuda { font-size: .8rem; color: var(--suave); margin-top: 3px; }
+
+    button, .boton {
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 20px;
+      background: var(--azul);
+      color: #fff;
+    }
+    button:hover { background: var(--azul-hover); }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    button.sec { background: transparent; color: var(--azul); border: 1.5px solid var(--azul); }
+    button.sec:hover { background: rgba(36, 29, 168, .08); }
+    button.peligro { background: transparent; color: var(--error); border: 1.5px solid var(--error); }
+    button.peligro:hover { background: rgba(179, 38, 30, .08); }
+    button.chico { padding: 6px 14px; font-size: .85rem; }
+
+    .mensaje { margin-top: 14px; font-size: .92rem; color: var(--naranja); }
+
+    /* ---------- Estructura del panel ---------- */
+    .barra {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 14px 20px;
+      background: var(--azul);
+      color: #fff;
+    }
+    .barra h1 { color: #fff; font-size: 1.2rem; }
+    .barra .sesion { display: flex; align-items: center; gap: 12px; font-size: .88rem; }
+    .barra a { color: #fff; }
+    .barra button { background: rgba(255,255,255,.16); padding: 6px 14px; font-size: .85rem; }
+    .barra button:hover { background: rgba(255,255,255,.28); }
+
+    nav.pestanas {
+      display: flex; gap: 6px; flex-wrap: wrap;
+      padding: 14px 20px 0;
+      max-width: 1100px; margin: 0 auto;
+    }
+    nav.pestanas button {
+      background: var(--superficie);
+      color: var(--azul);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 9px 16px;
+    }
+    nav.pestanas button[aria-selected=true] { background: var(--azul); color: #fff; border-color: var(--azul); }
+    .contador {
+      display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px;
+      border-radius: 999px; background: var(--naranja); color: #fff; font-size: .75rem; text-align: center;
+    }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 18px 20px 60px; }
+    .encabezado-seccion { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .filtros > * { width: auto; min-width: 180px; }
+
+    .tarjeta {
+      background: var(--superficie);
+      border: 1px solid var(--borde);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .vacio { color: var(--suave); padding: 24px 0; text-align: center; }
+
+    /* Listas con imagen (productos, países, artesanos) */
+    .fila-item { display: grid; grid-template-columns: 72px 1fr auto; gap: 14px; align-items: center; }
+    .miniatura {
+      width: 72px; height: 72px; border-radius: 10px; object-fit: cover;
+      background: #ece2d2; display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+    }
+    .fila-item h3 { font-size: 1.02rem; }
+    .meta { color: var(--suave); font-size: .86rem; }
+    .acciones { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .etiqueta { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .75rem; font-weight: 600; background: #e7e4fb; color: var(--azul); }
+    .etiqueta.gris { background: #e8e1d4; color: var(--suave); }
+    .etiqueta.naranja { background: #fbe6d4; color: var(--naranja); }
+    .etiqueta.verde { background: #dcf1e3; color: var(--ok); }
+
+    /* Pedidos */
+    .pedido-cab { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; justify-content: space-between; }
+    .pedido-cab h3 { font-size: 1.05rem; }
+    .pedido-cuerpo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; margin-top: 10px; font-size: .92rem; }
+    .pedido-cuerpo h4 { margin: 0 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); }
+    .pedido-cuerpo ul { margin: 0; padding-left: 18px; }
+    .estado-fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--borde); }
+    .estado-fila select { width: auto; min-width: 200px; }
+    .linea-tiempo { font-size: .8rem; color: var(--suave); margin-top: 8px; }
+
+    /* Ventana de edición */
+    dialog {
+      width: min(560px, calc(100% - 24px));
+      max-height: calc(100vh - 32px);
+      border: 0; border-radius: 16px; padding: 0;
+      background: var(--superficie); color: var(--texto);
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    }
+    dialog::backdrop { background: rgba(20, 15, 60, .5); }
+    dialog form { padding: 20px 22px 22px; }
+    dialog h2 { font-size: 1.25rem; margin-bottom: 4px; }
+    .dos-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+    .pie-form {
+      display: flex; justify-content: flex-end; gap: 10px;
+      margin-top: 20px; padding: 12px 0 2px;
+      position: sticky; bottom: 0;
+      background: var(--superficie);
+      border-top: 1px solid var(--borde);
+    }
+    .vista-previa { margin-top: 8px; display: flex; align-items: center; gap: 12px; }
+    .vista-previa img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; border: 1px solid var(--borde); }
+
+    #aviso {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+      max-width: calc(100% - 32px);
+      padding: 12px 20px; border-radius: 12px;
+      background: #2b2540; color: #fff; font-size: .92rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,.3);
+      z-index: 50;
+    }
+    #aviso.error { background: var(--error); }
+
+    @media (max-width: 640px) {
+      .fila-item { grid-template-columns: 56px 1fr; }
+      .miniatura { width: 56px; height: 56px; }
+      .fila-item .acciones { grid-column: 1 / -1; justify-content: flex-start; }
+      .pedido-cuerpo, .dos-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== ENTRADA ===== -->
+  <section id="vistaLogin" class="login-caja" hidden>
+    <h1>Panel de administración</h1>
+    <p>Raíces Artesanales. Entra con tu cuenta de administradora.</p>
+    <form id="formLogin" novalidate>
+      <label for="loginCorreo">Correo</label>
+      <input id="loginCorreo" type="email" autocomplete="username" required>
+      <label for="loginClave">Contraseña</label>
+      <input id="loginClave" type="password" autocomplete="current-password" required>
+      <div style="margin-top:18px"><button type="submit">Entrar</button></div>
+      <p id="loginMensaje" class="mensaje" role="alert"></p>
+    </form>
+    <p style="margin:18px 0 0"><a href="index.html">← Volver a la tienda</a></p>
+  </section>
+
+  <!-- ===== PANEL ===== -->
+  <div id="vistaPanel" hidden>
+    <header class="barra">
+      <h1>⚙️ Panel de administración · Raíces Artesanales</h1>
+      <div class="sesion">
+        <span id="correoAdmin"></span>
+        <a href="index.html">Ver tienda</a>
+        <button type="button" id="btnSalir">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <nav class="pestanas" role="tablist" aria-label="Secciones">
+      <button type="button" role="tab" data-pestana="pedidos">Pedidos <span class="contador" id="cntPedidos" hidden></span></button>
+      <button type="button" role="tab" data-pestana="productos">Productos</button>
+      <button type="button" role="tab" data-pestana="paises">Países</button>
+      <button type="button" role="tab" data-pestana="artesanos">Artesanos</button>
+      <button type="button" role="tab" data-pestana="clientes">Clientes</button>
+      <button type="button" role="tab" data-pestana="mensajes">Mensajes <span class="contador" id="cntMensajes" hidden></span></button>
+    </nav>
+
+    <main id="contenido" aria-live="polite"></main>
+  </div>
+
+  <!-- ===== VENTANA DE EDICIÓN ===== -->
+  <dialog id="ventana">
+    <form id="formVentana" novalidate></form>
+  </dialog>
+
+  <div id="aviso" role="status" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+  (() => {
+    "use strict";
+
+    /* ================= Utilidades ================= */
+    const $ = (selector, raiz = document) => raiz.querySelector(selector);
+    const esc = valor => String(valor ?? "").replace(/[&<>"']/g, c =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const dinero = n => "$" + Number(n || 0).toLocaleString("es-MX");
+    const BUCKET = "imagenes";
+    const ESTADOS = ["Pedido confirmado", "Preparando pedido", "Enviado", "En reparto", "Entregado"];
+    const PAGOS = { tarjeta: "Tarjeta", oxxo: "OXXO", transferencia: "Transferencia" };
+
+    function fecha(valor) {
+      const limpio = typeof valor === "string" ? valor.replace(/(\.\d{3})\d+/, "$1") : valor;
+      const d = new Date(limpio);
+      return Number.isNaN(d.getTime())
+        ? "—"
+        : d.toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
+    }
+
+    // Las imágenes pueden ser una dirección completa (subidas desde aquí) o un nombre de archivo del sitio
+    function urlImagen(valor) {
+      if (!valor) return "";
+      if (/^https?:\/\//i.test(valor)) return valor;
+      return String(valor).split("/").map(encodeURIComponent).join("/");
+    }
+    function miniatura(valor, icono) {
+      const url = urlImagen(valor);
+      return url
+        ? `<img class="miniatura" src="${esc(url)}" alt="" loading="lazy">`
+        : `<div class="miniatura" aria-hidden="true">${icono}</div>`;
+    }
+
+    let temporizadorAviso;
+    function avisar(texto, esError = false) {
+      const aviso = $("#aviso");
+      aviso.textContent = texto;
+      aviso.classList.toggle("error", esError);
+      aviso.hidden = false;
+      clearTimeout(temporizadorAviso);
+      temporizadorAviso = setTimeout(() => { aviso.hidden = true; }, esError ? 6000 : 3000);
+    }
+
+    function textoError(error) {
+      if (!error) return "Error desconocido.";
+      if (error.code === "23505") return "Ya existe un registro con ese valor (clave, nombre o región repetidos).";
+      if (error.code === "23503") return "No se puede borrar: otros registros dependen de este (por ejemplo, pedidos). Mejor desactívalo.";
+      if (error.code === "42501" || /row-level security|permission denied/i.test(error.message || "")) {
+        return "No tienes permiso para hacer esto. Revisa que tu cuenta sea de administradora.";
+      }
+      return error.message || "Error desconocido.";
+    }
+
+    /* ================= Conexión ================= */
+    let sb = null;
+    function crearCliente() {
+      if (typeof window.supabase === "undefined"
+        || typeof SUPABASE_URL === "undefined"
+        || typeof SUPABASE_ANON_KEY === "undefined"
+        || SUPABASE_URL.includes("TU-PROYECTO")
+        || SUPABASE_ANON_KEY.includes("TU-LLAVE")) {
+        return null;
+      }
+      return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    const datos = { paises: [], artesanos: [], productos: [], pedidos: [], clientes: [], mensajes: [] };
+    let pestanaActual = "pedidos";
+    const filtroPedidos = { estado: "todos", texto: "" };
+
+    /* ================= Entrada y salida ================= */
+    function mostrarLogin(texto = "") {
+      $("#vistaPanel").hidden = true;
+      $("#vistaLogin").hidden = false;
+      $("#loginMensaje").textContent = texto;
+    }
+
+    async function entrarAlPanel(usuario) {
+      const { data: esAdmin, error } = await sb.rpc("es_admin");
+      if (error) {
+        mostrarLogin("No pudimos comprobar tus permisos. ¿Ya ejecutaste migracion_02_admin.sql?");
+        return;
+      }
+      if (!esAdmin) {
+        await sb.auth.signOut();
+        mostrarLogin("Esta cuenta no tiene permisos de administración.");
+        return;
+      }
+      $("#vistaLogin").hidden = true;
+      $("#vistaPanel").hidden = false;
+      $("#correoAdmin").textContent = usuario.email || "";
+      await Promise.all([cargar("paises"), cargar("artesanos"), cargar("productos"), cargar("pedidos"), cargar("mensajes")]);
+      abrirPestana(pestanaActual);
+    }
+
+    $("#formLogin").addEventListener("submit", async evento => {
+      evento.preventDefault();
+      if (!sb) { $("#loginMensaje").textContent = "Falta completar supabase-config.js."; return; }
+      const boton = $("#formLogin button[type=submit]");
+      boton.disabled = true;
+      $("#loginMensaje").textContent = "Entrando…";
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: $("#loginCorreo").value.trim().toLowerCase(),
+        password: $("#loginClave").value
+      });
+      boton.disabled = false;
+      if (error) {
+        $("#loginMensaje").textContent = /confirm/i.test(error.message)
+          ? "Confirma tu correo primero (revisa tu bandeja)."
+          : "Correo o contraseña incorrectos.";
+        return;
+      }
+      $("#loginClave").value = "";
+      await entrarAlPanel(data.user || (await sb.auth.getSession()).data.session.user);
+    });
+
+    $("#btnSalir").addEventListener("click", async () => {
+      await sb.auth.signOut();
+      Object.keys(datos).forEach(k => { datos[k] = []; });
+      mostrarLogin("Cerraste sesión.");
+    });
+
+    /* ================= Carga de datos ================= */
+    const CONSULTAS = {
+      paises: () => sb.from("paises").select("*").order("nombre"),
+      artesanos: () => sb.from("artesanos").select("*, paises(nombre)").order("region"),
+      productos: () => sb.from("productos").select("*, paises(nombre, emoji)").order("clave"),
+      pedidos: () => sb.from("pedidos")
+        .select("*, usuarios(nombre, correo, telefono), detalle_pedido(producto_clave, cantidad, precio_unitario, productos(nombre))")
+        .order("creado_en", { ascending: false }),
+      clientes: () => sb.from("usuarios").select("*, pedidos(count)").order("creado_en", { ascending: false }),
+      mensajes: () => sb.from("mensajes_contacto").select("*").order("creado_en", { ascending: false })
+    };
+
+    async function cargar(nombre) {
+      const { data, error } = await CONSULTAS[nombre]();
+      if (error) {
+        avisar(`No pudimos cargar ${nombre}: ${textoError(error)}`, true);
+        return false;
+      }
+      datos[nombre] = data || [];
+      actualizarContadores();
+      return true;
+    }
+
+    function actualizarContadores() {
+      const pendientes = datos.pedidos.filter(p => p.estado_actual < 4).length;
+      const sinLeer = datos.mensajes.filter(m => !m.leido).length;
+      const cp = $("#cntPedidos"), cm = $("#cntMensajes");
+      cp.textContent = pendientes; cp.hidden = pendientes === 0;
+      cm.textContent = sinLeer; cm.hidden = sinLeer === 0;
+    }
+
+    /* ================= Pestañas ================= */
+    async function abrirPestana(nombre) {
+      pestanaActual = nombre;
+      document.querySelectorAll("nav.pestanas button").forEach(boton => {
+        boton.setAttribute("aria-selected", boton.dataset.pestana === nombre ? "true" : "false");
+      });
+      if (nombre === "productos" && datos.productos.length === 0) await cargar("productos");
+      if (nombre === "clientes" && datos.clientes.length === 0) await cargar("clientes");
+      dibujar();
+    }
+    document.querySelector("nav.pestanas").addEventListener("click", evento => {
+      const boton = evento.target.closest("button[data-pestana]");
+      if (boton) abrirPestana(boton.dataset.pestana);
+    });
+
+    function dibujar() {
+      const vistas = { pedidos: vistaPedidos, productos: vistaProductos, paises: vistaPaises,
+        artesanos: vistaArtesanos, clientes: vistaClientes, mensajes: vistaMensajes };
+      $("#contenido").innerHTML = vistas[pestanaActual]();
+    }
+
+    /* ================= PEDIDOS ================= */
+    function vistaPedidos() {
+      const texto = filtroPedidos.texto.trim().toLowerCase();
+      const lista = datos.pedidos.filter(p => {
+        if (filtroPedidos.estado !== "todos" && String(p.estado_actual) !== filtroPedidos.estado) return false;
+        if (!texto) return true;
+        const u = p.usuarios || {};
+        return [p.numero, u.nombre, u.correo].some(v => String(v || "").toLowerCase().includes(texto));
+      });
+
+      const opcionesEstado = ["todos", "0", "1", "2", "3", "4"].map(v =>
+        `<option value="${v}" ${filtroPedidos.estado === v ? "selected" : ""}>${
+          v === "todos" ? "Todos los estados" : ESTADOS[Number(v)]}</option>`).join("");
+
+      const tarjetas = lista.map(p => {
+        const u = p.usuarios || {};
+        const items = (p.detalle_pedido || []).map(d =>
+          `<li>${esc(d.productos?.nombre || "Producto " + d.producto_clave)}${d.cantidad > 1 ? " × " + d.cantidad : ""} <span class="meta">(${dinero(d.precio_unitario)} c/u)</span></li>`).join("");
+        const historial = (Array.isArray(p.historial) ? p.historial : []).map(e =>
+          `${esc(ESTADOS[e.estado] || "?")} · ${fecha(e.fecha)}`).join("  →  ");
+        const selector = ESTADOS.map((nombre, i) =>
+          `<option value="${i}" ${p.estado_actual === i ? "selected" : ""}>${i}. ${nombre}</option>`).join("");
+        const claseEstado = p.estado_actual === 4 ? "verde" : p.estado_actual === 0 ? "naranja" : "";
+        return `
+        <article class="tarjeta" data-pedido="${esc(p.id)}">
+          <div class="pedido-cab">
+            <h3>${esc(p.numero)}</h3>
+            <span class="meta">${fecha(p.creado_en)} · <strong>${dinero(p.total)}</strong> · ${esc(PAGOS[p.metodo_pago] || p.metodo_pago || "—")}</span>
+            <span class="etiqueta ${claseEstado}">${esc(ESTADOS[p.estado_actual] || "—")}</span>
+          </div>
+          <div class="pedido-cuerpo">
+            <div>
+              <h4>Cliente</h4>
+              <div>${esc(u.nombre || "—")}</div>
+              <div class="meta">${esc(u.correo || "")}${u.telefono ? " · " + esc(u.telefono) : ""}</div>
+              <h4 style="margin-top:8px">Envío</h4>
+              <div>${esc(p.direccion_envio || "—")}</div>
+            </div>
+            <div>
+              <h4>Productos</h4>
+              <ul>${items || "<li class='meta'>Sin productos</li>"}</ul>
+            </div>
+          </div>
+          <div class="estado-fila">
+            <label for="est-${esc(p.id)}" style="margin:0">Estado:</label>
+            <select id="est-${esc(p.id)}" data-selector-estado>${selector}</select>
+            <button type="button" class="chico" data-guardar-estado="${esc(p.id)}">Guardar estado</button>
+          </div>
+          <div class="linea-tiempo">${historial || ""}</div>
+        </article>`;
+      }).join("");
+
+      return `
+        <div class="encabezado-seccion"><h2>Pedidos</h2><button type="button" class="sec chico" data-recargar="pedidos">↻ Actualizar</button></div>
+        <div class="filtros">
+          <input type="search" id="buscaPedidos" placeholder="Buscar por número, nombre o correo" value="${esc(filtroPedidos.texto)}" aria-label="Buscar pedidos">
+          <select id="filtroEstado" aria-label="Filtrar por estado">${opcionesEstado}</select>
+        </div>
+        ${tarjetas || '<p class="vacio">No hay pedidos que coincidan.</p>'}`;
+    }
+
+    async function guardarEstado(id) {
+      const tarjeta = document.querySelector(`[data-pedido="${CSS.escape(id)}"]`);
+      const nuevo = Number($("[data-selector-estado]", tarjeta).value);
+      const boton = $("[data-guardar-estado]", tarjeta);
+      boton.disabled = true;
+      const { data, error } = await sb.from("pedidos").update({ estado_actual: nuevo }).eq("id", id).select("id");
+      boton.disabled = false;
+      if (error || !data || data.length === 0) {
+        avisar(error ? textoError(error) : "No se pudo actualizar el pedido.", true);
+        return;
+      }
+      await cargar("pedidos");
+      dibujar();
+      avisar(`Estado actualizado: ${ESTADOS[nuevo]}`);
+    }
+
+    /* ================= PRODUCTOS ================= */
+    function vistaProductos() {
+      const filas = datos.productos.map(p => `
+        <article class="tarjeta fila-item">
+          ${miniatura(p.imagen, "🖼️")}
+          <div>
+            <h3>${esc(p.nombre)} <span class="meta">· Clave ${esc(p.clave)}</span></h3>
+            <div class="meta">${esc(p.paises?.emoji || "")} ${esc(p.paises?.nombre || "")}${p.artesano ? " · " + esc(p.artesano) : ""}</div>
+            <div style="margin-top:4px"><strong>${dinero(p.precio)}</strong>${p.precio_aproximado ? ' <span class="meta">(aprox.)</span>' : ""}
+              ${p.activo ? '<span class="etiqueta verde">Visible</span>' : '<span class="etiqueta gris">Desactivado</span>'}</div>
+          </div>
+          <div class="acciones">
+            <button type="button" class="sec chico" data-editar-producto="${esc(p.clave)}">Editar</button>
+            <button type="button" class="sec chico" data-alternar-producto="${esc(p.clave)}">${p.activo ? "Desactivar" : "Activar"}</button>
+            <button type="button" class="peligro chico" data-borrar-producto="${esc(p.clave)}">Borrar</button>
+          </div>
+        </article>`).join("");
+      return `
+        <div class="encabezado-seccion"><h2>Productos (${datos.productos.length})</h2>
+          <button type="button" data-nuevo="producto">+ Nuevo producto</button></div>
+        ${filas || '<p class="vacio">Todavía no hay productos.</p>'}`;
+    }
+
+    function siguienteClave() {
+      const numeros = datos.productos.map(p => parseInt(p.clave, 10)).filter(Number.isFinite);
+      return String((numeros.length ? Math.max(...numeros) : 0) + 1).padStart(3, "0");
+    }
+
+    function opcionesPaises(seleccionado) {
+      return datos.paises.map(p =>
+        `<option value="${esc(p.id)}" ${String(seleccionado) === String(p.id) ? "selected" : ""}>${esc((p.emoji || "") + " " + p.nombre)}</option>`).join("");
+    }
+
+    function campoImagen(actual) {
+      return `
+        <label for="fImagen">Imagen</label>
+        <input id="fImagen" name="archivo" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+        <div class="ayuda">JPG, PNG, WebP o GIF. Si es muy grande se reduce sola antes de subirla.</div>
+        <div class="vista-previa" id="vistaPrevia" ${actual ? "" : "hidden"}>
+          <img id="imgPrevia" src="${esc(urlImagen(actual))}" alt="Vista previa">
+          <label class="check" style="margin:0"><input type="checkbox" name="quitarImagen"> Quitar imagen</label>
+        </div>`;
+    }
+
+    function abrirFormProducto(clave) {
+      if (datos.paises.length === 0) { avisar("Primero crea al menos un país.", true); return; }
+      const p = clave ? datos.productos.find(x => x.clave === clave) : null;
+      const artesanos = ['<option value="">— Ninguno —</option>']
+        .concat(datos.artesanos.map(a =>
+          `<option value="${esc(a.id)}" ${p && String(p.artesano_id) === String(a.id) ? "selected" : ""}>${esc(a.region)}</option>`)).join("");
+      abrirVentana({
+        tipo: "producto",
+        editando: p ? p.clave : null,
+        titulo: p ? "Editar producto" : "Nuevo producto",
+        html: `
+          <div class="dos-col">
+            <div><label for="fClave">Clave</label>
+              <input id="fClave" name="clave" type="text" maxlength="20" required value="${esc(p ? p.clave : siguienteClave())}" ${p ? "readonly" : ""}></div>
+            <div><label for="fPrecio">Precio (MXN)</label>
+              <input id="fPrecio" name="precio" type="number" min="0" step="0.01" required value="${esc(p ? p.precio : "")}"></div>
+          </div>
+          <label for="fNombre">Nombre</label>
+          <input id="fNombre" name="nombre" type="text" maxlength="150" required value="${esc(p ? p.nombre : "")}">
+          <div class="dos-col">
+            <div><label for="fPais">País</label><select id="fPais" name="pais_id" required>${opcionesPaises(p ? p.pais_id : "")}</select></div>
+            <div><label for="fArtesanoId">Comunidad / región</label><select id="fArtesanoId" name="artesano_id">${artesanos}</select></div>
+          </div>
+          <label for="fArtesano">Artesano (texto que ve el cliente)</label>
+          <input id="fArtesano" name="artesano" type="text" maxlength="200" value="${esc(p ? p.artesano : "")}">
+          <label for="fDesc">Descripción</label>
+          <textarea id="fDesc" name="descripcion" maxlength="1500">${esc(p ? p.descripcion : "")}</textarea>
+          ${campoImagen(p ? p.imagen : "")}
+          <label class="check"><input type="checkbox" name="precio_aproximado" ${p && p.precio_aproximado ? "checked" : ""}> Precio aproximado</label>
+          <label class="check"><input type="checkbox" name="activo" ${!p || p.activo ? "checked" : ""}> Visible en la tienda</label>`,
+        imagenActual: p ? p.imagen : null
+      });
+    }
+
+    async function guardarProducto(f, contexto) {
+      const clave = f.clave.value.trim();
+      if (!/^[A-Za-z0-9_-]{1,20}$/.test(clave)) throw new Error("La clave solo puede tener letras, números, guion y guion bajo.");
+      const precio = Number(f.precio.value);
+      if (!Number.isFinite(precio) || precio < 0) throw new Error("Escribe un precio válido.");
+      if (!f.nombre.value.trim()) throw new Error("Escribe el nombre del producto.");
+
+      const imagen = await resolverImagen(f, "productos", contexto.imagenActual);
+      const fila = {
+        nombre: f.nombre.value.trim(),
+        pais_id: Number(f.pais_id.value),
+        artesano_id: f.artesano_id.value ? Number(f.artesano_id.value) : null,
+        artesano: f.artesano.value.trim() || null,
+        descripcion: f.descripcion.value.trim() || null,
+        precio,
+        precio_aproximado: f.precio_aproximado.checked,
+        activo: f.activo.checked,
+        imagen
+      };
+      const { error } = contexto.editando
+        ? await sb.from("productos").update(fila).eq("clave", contexto.editando)
+        : await sb.from("productos").insert({ clave, ...fila });
+      if (error) throw error;
+      await cargar("productos");
+    }
+
+    async function alternarProducto(clave) {
+      const p = datos.productos.find(x => x.clave === clave);
+      const { error } = await sb.from("productos").update({ activo: !p.activo }).eq("clave", clave);
+      if (error) { avisar(textoError(error), true); return; }
+      await cargar("productos"); dibujar();
+      avisar(p.activo ? "Producto desactivado (ya no se ve en la tienda)." : "Producto activado.");
+    }
+
+    async function borrarProducto(clave) {
+      const p = datos.productos.find(x => x.clave === clave);
+      if (!confirm(`¿Borrar "${p.nombre}" para siempre?\n\nSi ya tiene pedidos no se podrá borrar; en ese caso usa "Desactivar".`)) return;
+      const { data, error } = await sb.from("productos").delete().eq("clave", clave).select("clave");
+      if (error || !data || data.length === 0) { avisar(error ? textoError(error) : "No se pudo borrar.", true); return; }
+      await borrarArchivoSiEsNuestro(p.imagen);
+      await cargar("productos"); dibujar();
+      avisar("Producto borrado.");
+    }
+
+    /* ================= PAÍSES ================= */
+    function vistaPaises() {
+      const filas = datos.paises.map(p => `
+        <article class="tarjeta fila-item">
+          ${miniatura(p.imagen, esc(p.emoji || "🌍"))}
+          <div><h3>${esc((p.emoji || "") + " " + p.nombre)}</h3>
+            <div class="meta">${datos.productos.filter(x => x.pais_id === p.id).length || "—"} productos · ${datos.artesanos.filter(a => a.pais_id === p.id).length} comunidades</div></div>
+          <div class="acciones">
+            <button type="button" class="sec chico" data-editar-pais="${esc(p.id)}">Editar</button>
+            <button type="button" class="peligro chico" data-borrar-pais="${esc(p.id)}">Borrar</button>
+          </div>
+        </article>`).join("");
+      return `
+        <div class="encabezado-seccion"><h2>Países (${datos.paises.length})</h2>
+          <button type="button" data-nuevo="pais">+ Nuevo país</button></div>
+        ${filas || '<p class="vacio">Todavía no hay países.</p>'}`;
+    }
+
+    function abrirFormPais(id) {
+      const p = id ? datos.paises.find(x => String(x.id) === String(id)) : null;
+      abrirVentana({
+        tipo: "pais", editando: p ? p.id : null,
+        titulo: p ? "Editar país" : "Nuevo país",
+        html: `
+          <div class="dos-col">
+            <div><label for="fNombre">Nombre</label><input id="fNombre" name="nombre" type="text" maxlength="80" required value="${esc(p ? p.nombre : "")}"></div>
+            <div><label for="fEmoji">Bandera (emoji)</label><input id="fEmoji" name="emoji" type="text" maxlength="8" value="${esc(p ? p.emoji : "")}" placeholder="🇲🇽"></div>
+          </div>
+          ${campoImagen(p ? p.imagen : "")}`,
+        imagenActual: p ? p.imagen : null
+      });
+    }
+
+    async function guardarPais(f, contexto) {
+      if (!f.nombre.value.trim()) throw new Error("Escribe el nombre del país.");
+      const imagen = await resolverImagen(f, "paises", contexto.imagenActual);
+      const fila = { nombre: f.nombre.value.trim(), emoji: f.emoji.value.trim() || null, imagen };
+      const { error } = contexto.editando
+        ? await sb.from("paises").update(fila).eq("id", contexto.editando)
+        : await sb.from("paises").insert(fila);
+      if (error) throw error;
+      await cargar("paises"); await cargar("artesanos");
+    }
+
+    async function borrarPais(id) {
+      const p = datos.paises.find(x => String(x.id) === String(id));
+      if (!confirm(`¿Borrar el país "${p.nombre}"?\n\nSolo se puede si no tiene productos ni comunidades.`)) return;
+      const { data, error } = await sb.from("paises").delete().eq("id", id).select("id");
+      if (error || !data || data.length === 0) { avisar(error ? textoError(error) : "No se pudo borrar.", true); return; }
+      await borrarArchivoSiEsNuestro(p.imagen);
+      await cargar("paises"); dibujar();
+      avisar("País borrado.");
+    }
+
+    /* ================= ARTESANOS ================= */
+    function vistaArtesanos() {
+      const filas = datos.artesanos.map(a => `
+        <article class="tarjeta fila-item">
+          ${miniatura(a.imagen, "🧶")}
+          <div><h3>${esc(a.region)} <span class="meta">· ${esc(a.paises?.nombre || "")}</span></h3>
+            <div class="meta">${esc(a.tecnica || "")}</div>
+            ${a.descripcion ? `<div style="font-size:.9rem;margin-top:4px">${esc(a.descripcion)}</div>` : ""}</div>
+          <div class="acciones">
+            <button type="button" class="sec chico" data-editar-artesano="${esc(a.id)}">Editar</button>
+            <button type="button" class="peligro chico" data-borrar-artesano="${esc(a.id)}">Borrar</button>
+          </div>
+        </article>`).join("");
+      return `
+        <div class="encabezado-seccion"><h2>Artesanos y comunidades (${datos.artesanos.length})</h2>
+          <button type="button" data-nuevo="artesano">+ Nuevo artesano</button></div>
+        ${filas || '<p class="vacio">Todavía no hay artesanos.</p>'}`;
+    }
+
+    function abrirFormArtesano(id) {
+      if (datos.paises.length === 0) { avisar("Primero crea al menos un país.", true); return; }
+      const a = id ? datos.artesanos.find(x => String(x.id) === String(id)) : null;
+      abrirVentana({
+        tipo: "artesano", editando: a ? a.id : null,
+        titulo: a ? "Editar artesano" : "Nuevo artesano",
+        html: `
+          <div class="dos-col">
+            <div><label for="fPais">País</label><select id="fPais" name="pais_id" required>${opcionesPaises(a ? a.pais_id : "")}</select></div>
+            <div><label for="fRegion">Región / comunidad</label><input id="fRegion" name="region" type="text" maxlength="120" required value="${esc(a ? a.region : "")}"></div>
+          </div>
+          <label for="fTecnica">Técnica</label>
+          <input id="fTecnica" name="tecnica" type="text" maxlength="200" value="${esc(a ? a.tecnica : "")}">
+          <label for="fDesc">Descripción</label>
+          <textarea id="fDesc" name="descripcion" maxlength="1500">${esc(a ? a.descripcion : "")}</textarea>
+          ${campoImagen(a ? a.imagen : "")}`,
+        imagenActual: a ? a.imagen : null
+      });
+    }
+
+    async function guardarArtesano(f, contexto) {
+      if (!f.region.value.trim()) throw new Error("Escribe la región o comunidad.");
+      const imagen = await resolverImagen(f, "artesanos", contexto.imagenActual);
+      const fila = {
+        pais_id: Number(f.pais_id.value),
+        region: f.region.value.trim(),
+        tecnica: f.tecnica.value.trim() || null,
+        descripcion: f.descripcion.value.trim() || null,
+        imagen
+      };
+      const { error } = contexto.editando
+        ? await sb.from("artesanos").update(fila).eq("id", contexto.editando)
+        : await sb.from("artesanos").insert(fila);
+      if (error) throw error;
+      await cargar("artesanos");
+    }
+
+    async function borrarArtesano(id) {
+      const a = datos.artesanos.find(x => String(x.id) === String(id));
+      if (!confirm(`¿Borrar "${a.region}"?\n\nSi algún producto está enlazado a esta comunidad no se podrá borrar.`)) return;
+      const { data, error } = await sb.from("artesanos").delete().eq("id", id).select("id");
+      if (error || !data || data.length === 0) { avisar(error ? textoError(error) : "No se pudo borrar.", true); return; }
+      await borrarArchivoSiEsNuestro(a.imagen);
+      await cargar("artesanos"); dibujar();
+      avisar("Artesano borrado.");
+    }
+
+    /* ================= CLIENTES (solo lectura) ================= */
+    function vistaClientes() {
+      const filas = datos.clientes.map(c => {
+        const total = Array.isArray(c.pedidos) && c.pedidos[0] ? c.pedidos[0].count : 0;
+        return `
+        <article class="tarjeta">
+          <div class="pedido-cab"><h3>${esc(c.nombre || "(sin nombre)")}</h3>
+            <span class="meta">Registro: ${fecha(c.creado_en)} · ${total} pedido${total === 1 ? "" : "s"}</span></div>
+          <div class="meta">${esc(c.correo)}${c.telefono ? " · " + esc(c.telefono) : ""}</div>
+          <div class="meta">${esc([c.direccion, c.ciudad, c.codigo_postal ? "C.P. " + c.codigo_postal : ""].filter(Boolean).join(", ") || "Sin dirección guardada")}</div>
+        </article>`;
+      }).join("");
+      return `
+        <div class="encabezado-seccion"><h2>Clientes (${datos.clientes.length})</h2>
+          <button type="button" class="sec chico" data-recargar="clientes">↻ Actualizar</button></div>
+        ${filas || '<p class="vacio">Todavía no hay clientes registrados.</p>'}`;
+    }
+
+    /* ================= MENSAJES ================= */
+    function vistaMensajes() {
+      const filas = datos.mensajes.map(m => `
+        <article class="tarjeta">
+          <div class="pedido-cab"><h3>${esc(m.nombre)} ${m.leido ? "" : '<span class="etiqueta naranja">Nuevo</span>'}</h3>
+            <span class="meta">${fecha(m.creado_en)}</span></div>
+          <div class="meta"><a href="mailto:${esc(m.correo)}">${esc(m.correo)}</a></div>
+          <p style="white-space:pre-wrap;margin:8px 0 10px">${esc(m.mensaje)}</p>
+          <div class="acciones" style="justify-content:flex-start">
+            <button type="button" class="sec chico" data-alternar-mensaje="${esc(m.id)}">${m.leido ? "Marcar como no leído" : "Marcar como leído"}</button>
+            <button type="button" class="peligro chico" data-borrar-mensaje="${esc(m.id)}">Borrar</button>
+          </div>
+        </article>`).join("");
+      return `
+        <div class="encabezado-seccion"><h2>Mensajes de contacto (${datos.mensajes.length})</h2>
+          <button type="button" class="sec chico" data-recargar="mensajes">↻ Actualizar</button></div>
+        ${filas || '<p class="vacio">No hay mensajes.</p>'}`;
+    }
+
+    async function alternarMensaje(id) {
+      const m = datos.mensajes.find(x => String(x.id) === String(id));
+      const { error } = await sb.from("mensajes_contacto").update({ leido: !m.leido }).eq("id", id);
+      if (error) { avisar(textoError(error), true); return; }
+      await cargar("mensajes"); dibujar();
+    }
+    async function borrarMensaje(id) {
+      if (!confirm("¿Borrar este mensaje para siempre?")) return;
+      const { error } = await sb.from("mensajes_contacto").delete().eq("id", id);
+      if (error) { avisar(textoError(error), true); return; }
+      await cargar("mensajes"); dibujar();
+      avisar("Mensaje borrado.");
+    }
+
+    /* ================= Imágenes (Supabase Storage) ================= */
+    const TIPOS_IMAGEN = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+    const LIMITE_BYTES = 5 * 1024 * 1024;
+
+    function leerImagen(archivo) {
+      return new Promise((resolver, rechazar) => {
+        const url = URL.createObjectURL(archivo);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolver(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); rechazar(new Error("No se pudo leer la imagen.")); };
+        img.src = url;
+      });
+    }
+
+    // Reduce fotos muy grandes (más de 1600 px o 1.5 MB) para que la tienda cargue rápido
+    async function prepararImagen(archivo) {
+      if (!TIPOS_IMAGEN.includes(archivo.type)) throw new Error("La imagen debe ser JPG, PNG, WebP o GIF.");
+      if (archivo.type === "image/gif") {
+        if (archivo.size > LIMITE_BYTES) throw new Error("El GIF pesa más de 5 MB.");
+        return { blob: archivo, ext: "gif", tipo: "image/gif" };
+      }
+      const img = await leerImagen(archivo);
+      const MAX = 1600;
+      const escala = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+      if (escala === 1 && archivo.size <= 1.5 * 1024 * 1024) {
+        const ext = archivo.type === "image/png" ? "png" : archivo.type === "image/webp" ? "webp" : "jpg";
+        return { blob: archivo, ext, tipo: archivo.type };
+      }
+      const lienzo = document.createElement("canvas");
+      lienzo.width = Math.round(img.naturalWidth * escala);
+      lienzo.height = Math.round(img.naturalHeight * escala);
+      lienzo.getContext("2d").drawImage(img, 0, 0, lienzo.width, lienzo.height);
+      const blob = await new Promise(r => lienzo.toBlob(r, "image/webp", 0.85));
+      if (!blob) throw new Error("No se pudo reducir la imagen.");
+      if (blob.size > LIMITE_BYTES) throw new Error("La imagen sigue pesando más de 5 MB. Usa una más pequeña.");
+      return { blob, ext: "webp", tipo: "image/webp" };
+    }
+
+    function rutaDeNuestroAlmacen(url) {
+      const marca = `/object/public/${BUCKET}/`;
+      const i = typeof url === "string" ? url.indexOf(marca) : -1;
+      return i === -1 ? null : decodeURIComponent(url.slice(i + marca.length));
+    }
+    async function borrarArchivoSiEsNuestro(url) {
+      const ruta = rutaDeNuestroAlmacen(url);
+      if (!ruta) return;
+      try { await sb.storage.from(BUCKET).remove([ruta]); } catch (e) { /* no es grave */ }
+    }
+
+    // Devuelve el valor que se guardará en la columna "imagen"
+    async function resolverImagen(f, carpeta, actual) {
+      const archivo = f.archivo.files[0];
+      if (archivo) {
+        const { blob, ext, tipo } = await prepararImagen(archivo);
+        const azar = Math.random().toString(36).slice(2, 8);
+        const ruta = `${carpeta}/${Date.now()}-${azar}.${ext}`;
+        const { error } = await sb.storage.from(BUCKET).upload(ruta, blob, { contentType: tipo, upsert: false });
+        if (error) throw new Error("No se pudo subir la imagen: " + textoError(error));
+        const { data } = sb.storage.from(BUCKET).getPublicUrl(ruta);
+        await borrarArchivoSiEsNuestro(actual);
+        return data.publicUrl;
+      }
+      if (f.quitarImagen && f.quitarImagen.checked) {
+        await borrarArchivoSiEsNuestro(actual);
+        return null;
+      }
+      return actual || null;
+    }
+
+    /* ================= Ventana de edición ================= */
+    let contextoVentana = null;
+    const GUARDADORES = { producto: guardarProducto, pais: guardarPais, artesano: guardarArtesano };
+
+    function abrirVentana(contexto) {
+      contextoVentana = contexto;
+      const form = $("#formVentana");
+      form.innerHTML = `
+        <h2>${esc(contexto.titulo)}</h2>
+        ${contexto.html}
+        <p class="mensaje" id="ventanaMensaje" role="alert"></p>
+        <div class="pie-form">
+          <button type="button" class="sec" id="btnCancelar">Cancelar</button>
+          <button type="submit" id="btnGuardar">Guardar</button>
+        </div>`;
+      $("#ventana").showModal();
+      const archivo = form.elements.archivo;
+      if (archivo) {
+        archivo.addEventListener("change", () => {
+          const f = archivo.files[0];
+          if (!f) return;
+          $("#imgPrevia").src = URL.createObjectURL(f);
+          $("#vistaPrevia").hidden = false;
+        });
+      }
+      $("#btnCancelar").addEventListener("click", () => $("#ventana").close());
+    }
+
+    $("#formVentana").addEventListener("submit", async evento => {
+      evento.preventDefault();
+      const form = evento.currentTarget;
+      const boton = $("#btnGuardar");
+      const mensaje = $("#ventanaMensaje");
+      mensaje.textContent = "";
+      boton.disabled = true;
+      boton.textContent = "Guardando…";
+      try {
+        await GUARDADORES[contextoVentana.tipo](form.elements, contextoVentana);
+        $("#ventana").close();
+        dibujar();
+        avisar("Guardado.");
+      } catch (error) {
+        mensaje.textContent = error.code ? textoError(error) : (error.message || "No se pudo guardar.");
+      } finally {
+        boton.disabled = false;
+        boton.textContent = "Guardar";
+      }
+    });
+
+    /* ================= Clics y filtros ================= */
+    $("#contenido").addEventListener("click", evento => {
+      const el = evento.target.closest("button");
+      if (!el) return;
+      const d = el.dataset;
+      if (d.nuevo === "producto") abrirFormProducto();
+      else if (d.nuevo === "pais") abrirFormPais();
+      else if (d.nuevo === "artesano") abrirFormArtesano();
+      else if (d.editarProducto) abrirFormProducto(d.editarProducto);
+      else if (d.editarPais) abrirFormPais(d.editarPais);
+      else if (d.editarArtesano) abrirFormArtesano(d.editarArtesano);
+      else if (d.alternarProducto) alternarProducto(d.alternarProducto);
+      else if (d.borrarProducto) borrarProducto(d.borrarProducto);
+      else if (d.borrarPais) borrarPais(d.borrarPais);
+      else if (d.borrarArtesano) borrarArtesano(d.borrarArtesano);
+      else if (d.guardarEstado) guardarEstado(d.guardarEstado);
+      else if (d.alternarMensaje) alternarMensaje(d.alternarMensaje);
+      else if (d.borrarMensaje) borrarMensaje(d.borrarMensaje);
+      else if (d.recargar) cargar(d.recargar).then(dibujar);
+    });
+
+    $("#contenido").addEventListener("input", evento => {
+      if (evento.target.id === "buscaPedidos") {
+        filtroPedidos.texto = evento.target.value;
+        const posicion = evento.target.selectionStart;
+        dibujar();
+        const campo = $("#buscaPedidos");
+        campo.focus();
+        campo.setSelectionRange(posicion, posicion);
+      }
+    });
+    $("#contenido").addEventListener("change", evento => {
+      if (evento.target.id === "filtroEstado") {
+        filtroPedidos.estado = evento.target.value;
+        dibujar();
+      }
+    });
+
+    /* ================= Arranque ================= */
+    (async () => {
+      sb = crearCliente();
+      if (!sb) {
+        mostrarLogin("La tienda todavía no está conectada a la base de datos. Falta completar supabase-config.js.");
+        return;
+      }
+      const { data } = await sb.auth.getSession();
+      if (data && data.session && data.session.user) {
+        await entrarAlPanel(data.session.user);
+      } else {
+        mostrarLogin();
+      }
+    })();
+  })();
+  </script>
+</body>
+</html>
