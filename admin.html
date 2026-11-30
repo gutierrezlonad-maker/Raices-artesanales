@@ -809,7 +809,7 @@
           <div class="pedido-cab"><h3>${esc(c.nombre || "(sin nombre)")}</h3>
             <span class="meta">Registro: ${fecha(c.creado_en)} · ${total} pedido${total === 1 ? "" : "s"}</span></div>
           <div class="meta">${esc(c.correo)}${c.telefono ? " · " + esc(c.telefono) : ""}</div>
-          <div class="meta">${esc([c.direccion, c.ciudad, c.codigo_postal ? "C.P. " + c.codigo_postal : ""].filter(Boolean).join(", ") || "Sin dirección guardada")}</div>
+          <div class="meta">${esc([c.direccion, c.ciudad, c.estado, c.pais, c.codigo_postal ? "C.P. " + c.codigo_postal : ""].filter(Boolean).join(", ") || "Sin dirección guardada")}</div>
         </article>`;
       }).join("");
       return `
