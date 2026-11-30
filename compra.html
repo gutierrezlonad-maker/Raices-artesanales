@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="compra-page">
+  <!-- ENCABEZADO CON ACCESOS PARA VOLVER AL CATALOGO O A LA CUENTA -->
   <header class="compra-header">
     <div>
       <p class="compra-etiqueta">RAÍCES ARTESANALES</p>
@@ -19,6 +20,7 @@
 
   <main class="compra-main">
     <section class="compra-card">
+      <!-- JAVASCRIPT MUESTRA AQUI LOS PRODUCTOS Y EL TOTAL DEL CARRITO -->
       <section class="resumen-compra" aria-labelledby="tituloResumen">
         <div class="seccion-titulo">
           <span aria-hidden="true">🛍️</span>
@@ -31,7 +33,9 @@
         <h3 id="totalCompra" class="total-compra"></h3>
       </section>
 
+      <!-- FORMULARIO CON DATOS DE ENVIO Y OPCIONES DE PAGO DE DEMOSTRACION -->
       <form id="formCompra" class="compra-form">
+        <!-- DATOS NECESARIOS PARA PREPARAR EL ENVIO -->
         <fieldset class="datos-envio">
           <legend>Datos de envío</legend>
           <div class="campos-envio">
@@ -70,6 +74,7 @@
           </div>
         </fieldset>
 
+        <!-- AL CAMBIAR EL METODO, JAVASCRIPT MUESTRA EL DETALLE CORRESPONDIENTE -->
         <section class="metodo-pago">
           <div class="seccion-titulo">
             <span aria-hidden="true">💳</span>
@@ -84,11 +89,6 @@
             <option value="oxxo">OXXO</option>
             <option value="transferencia">Transferencia bancaria</option>
           </select>
-
-          <p class="aviso-pago-demo">
-            <span aria-hidden="true">ⓘ</span>
-            Demostración: no ingreses datos reales. Este sitio no procesa pagos.
-          </p>
 
           <section id="detalleTarjeta" class="detalle-pago">
             <h3>Datos de tarjeta <span>Solo de ejemplo</span></h3>
@@ -128,17 +128,19 @@
             <p>Banco de ejemplo</p>
             <p>CLABE de demostración (no válida):</p>
             <strong class="numero-pago">000 000 000 000000000</strong>
-            <p>No transfieras dinero. Sustituye estos datos con una cuenta comercial verificada al habilitar pagos reales.</p>
+            <p>No realices ningún depósito; esta tienda no genera referencias de pago.</p>
           </section>
         </section>
 
         <button type="submit" class="btn-verde boton-confirmar">Confirmar pedido <span aria-hidden="true">→</span></button>
       </form>
 
+      <!-- AQUI SE MUESTRA EL RESULTADO CUANDO SE REGISTRA EL PEDIDO DE PRUEBA -->
       <div id="mensajeCompra" class="mensaje-compra" aria-live="polite"></div>
     </section>
   </main>
 
+  <!-- CARGA LA CONEXION A SUPABASE Y LAS FUNCIONES GENERALES DE LA TIENDA -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="script.js"></script>

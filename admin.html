@@ -1,3 +1,4 @@
+<!-- PAGINA DE ADMINISTRADORES-->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -5,200 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <title>Panel de administración - Raíces Artesanales</title>
-  <style>
-    :root {
-      --crema: #f5ebdd;
-      --superficie: #fffaf3;
-      --azul: #241da8;
-      --azul-hover: #1c168c;
-      --naranja: #b04a04;
-      --borde: #e2d3bd;
-      --texto: #2b2540;
-      --suave: #6d6680;
-      --ok: #1f7a3d;
-      --error: #b3261e;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-      background: var(--crema);
-      color: var(--texto);
-      line-height: 1.45;
-    }
-    [hidden] { display: none !important; }
-    h1, h2, h3 { margin: 0; color: var(--azul); }
-    a { color: var(--azul); }
-
-    /* ---------- Entrada ---------- */
-    .login-caja {
-      max-width: 400px;
-      margin: 12vh auto 0;
-      padding: 28px 24px;
-      background: var(--superficie);
-      border: 1px solid var(--borde);
-      border-radius: 16px;
-      box-shadow: 0 8px 28px rgba(36, 29, 168, .08);
-    }
-    .login-caja h1 { font-size: 1.5rem; margin-bottom: 4px; }
-    .login-caja p { margin: 0 0 18px; color: var(--suave); font-size: .95rem; }
-
-    /* ---------- Formularios ---------- */
-    label { display: block; font-weight: 600; font-size: .88rem; margin: 12px 0 4px; }
-    input[type=text], input[type=email], input[type=password], input[type=number],
-    input[type=search], select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      font: inherit;
-      color: inherit;
-      background: #fff;
-      border: 1px solid var(--borde);
-      border-radius: 10px;
-    }
-    input:focus, select:focus, textarea:focus, button:focus-visible {
-      outline: 3px solid rgba(36, 29, 168, .25);
-      outline-offset: 1px;
-    }
-    textarea { min-height: 84px; resize: vertical; }
-    .check { display: flex; align-items: center; gap: 8px; font-weight: 500; margin-top: 14px; }
-    .check input { width: 18px; height: 18px; }
-    .ayuda { font-size: .8rem; color: var(--suave); margin-top: 3px; }
-
-    button, .boton {
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-      border: 0;
-      border-radius: 999px;
-      padding: 10px 20px;
-      background: var(--azul);
-      color: #fff;
-    }
-    button:hover { background: var(--azul-hover); }
-    button:disabled { opacity: .55; cursor: not-allowed; }
-    button.sec { background: transparent; color: var(--azul); border: 1.5px solid var(--azul); }
-    button.sec:hover { background: rgba(36, 29, 168, .08); }
-    button.peligro { background: transparent; color: var(--error); border: 1.5px solid var(--error); }
-    button.peligro:hover { background: rgba(179, 38, 30, .08); }
-    button.chico { padding: 6px 14px; font-size: .85rem; }
-    .stock-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
-    .stock-fila input { width: 92px; padding: 6px 10px; margin: 0; }
-    .etiqueta.rojo { background: #f9dcdc; color: #a12626; }
-
-    .mensaje { margin-top: 14px; font-size: .92rem; color: var(--naranja); }
-
-    /* ---------- Estructura del panel ---------- */
-    .barra {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 14px 20px;
-      background: var(--azul);
-      color: #fff;
-    }
-    .barra h1 { color: #fff; font-size: 1.2rem; }
-    .barra .sesion { display: flex; align-items: center; gap: 12px; font-size: .88rem; }
-    .barra a { color: #fff; }
-    .barra button { background: rgba(255,255,255,.16); padding: 6px 14px; font-size: .85rem; }
-    .barra button:hover { background: rgba(255,255,255,.28); }
-
-    nav.pestanas {
-      display: flex; gap: 6px; flex-wrap: wrap;
-      padding: 14px 20px 0;
-      max-width: 1100px; margin: 0 auto;
-    }
-    nav.pestanas button {
-      background: var(--superficie);
-      color: var(--azul);
-      border: 1px solid var(--borde);
-      border-radius: 12px;
-      padding: 9px 16px;
-    }
-    nav.pestanas button[aria-selected=true] { background: var(--azul); color: #fff; border-color: var(--azul); }
-    .contador {
-      display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px;
-      border-radius: 999px; background: var(--naranja); color: #fff; font-size: .75rem; text-align: center;
-    }
-
-    main { max-width: 1100px; margin: 0 auto; padding: 18px 20px 60px; }
-    .encabezado-seccion { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-    .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .filtros > * { width: auto; min-width: 180px; }
-
-    .tarjeta {
-      background: var(--superficie);
-      border: 1px solid var(--borde);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
-    }
-    .vacio { color: var(--suave); padding: 24px 0; text-align: center; }
-
-    /* Listas con imagen (productos, países, artesanos) */
-    .fila-item { display: grid; grid-template-columns: 72px 1fr auto; gap: 14px; align-items: center; }
-    .miniatura {
-      width: 72px; height: 72px; border-radius: 10px; object-fit: cover;
-      background: #ece2d2; display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
-    }
-    .fila-item h3 { font-size: 1.02rem; }
-    .meta { color: var(--suave); font-size: .86rem; }
-    .acciones { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-    .etiqueta { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .75rem; font-weight: 600; background: #e7e4fb; color: var(--azul); }
-    .etiqueta.gris { background: #e8e1d4; color: var(--suave); }
-    .etiqueta.naranja { background: #fbe6d4; color: var(--naranja); }
-    .etiqueta.verde { background: #dcf1e3; color: var(--ok); }
-
-    /* Pedidos */
-    .pedido-cab { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; justify-content: space-between; }
-    .pedido-cab h3 { font-size: 1.05rem; }
-    .pedido-cuerpo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; margin-top: 10px; font-size: .92rem; }
-    .pedido-cuerpo h4 { margin: 0 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); }
-    .pedido-cuerpo ul { margin: 0; padding-left: 18px; }
-    .estado-fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--borde); }
-    .estado-fila select { width: auto; min-width: 200px; }
-    .linea-tiempo { font-size: .8rem; color: var(--suave); margin-top: 8px; }
-
-    /* Ventana de edición */
-    dialog {
-      width: min(560px, calc(100% - 24px));
-      max-height: calc(100vh - 32px);
-      border: 0; border-radius: 16px; padding: 0;
-      background: var(--superficie); color: var(--texto);
-      box-shadow: 0 20px 60px rgba(0,0,0,.35);
-    }
-    dialog::backdrop { background: rgba(20, 15, 60, .5); }
-    dialog form { padding: 20px 22px 22px; }
-    dialog h2 { font-size: 1.25rem; margin-bottom: 4px; }
-    .dos-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-    .pie-form {
-      display: flex; justify-content: flex-end; gap: 10px;
-      margin-top: 20px; padding: 12px 0 2px;
-      position: sticky; bottom: 0;
-      background: var(--superficie);
-      border-top: 1px solid var(--borde);
-    }
-    .vista-previa { margin-top: 8px; display: flex; align-items: center; gap: 12px; }
-    .vista-previa img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; border: 1px solid var(--borde); }
-
-    #aviso {
-      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
-      max-width: calc(100% - 32px);
-      padding: 12px 20px; border-radius: 12px;
-      background: #2b2540; color: #fff; font-size: .92rem;
-      box-shadow: 0 8px 24px rgba(0,0,0,.3);
-      z-index: 50;
-    }
-    #aviso.error { background: var(--error); }
-
-    @media (max-width: 640px) {
-      .fila-item { grid-template-columns: 56px 1fr; }
-      .miniatura { width: 56px; height: 56px; }
-      .fila-item .acciones { grid-column: 1 / -1; justify-content: flex-start; }
-      .pedido-cuerpo, .dos-col { grid-template-columns: 1fr; }
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="admin-page">
 
-  <!-- ===== ENTRADA ===== -->
+  <!-- FORMULARIO PARA INICIAR SESION COMO ADMINISTRADOR -->
   <section id="vistaLogin" class="login-caja" hidden>
     <h1>Panel de administración</h1>
     <p>Raíces Artesanales. Entra con tu cuenta de administradora.</p>
@@ -207,16 +19,16 @@
       <input id="loginCorreo" type="email" autocomplete="username" required>
       <label for="loginClave">Contraseña</label>
       <input id="loginClave" type="password" autocomplete="current-password" required>
-      <div style="margin-top:18px"><button type="submit">Entrar</button></div>
+      <div class="login-submit"><button type="submit">Entrar</button></div>
       <p id="loginMensaje" class="mensaje" role="alert"></p>
     </form>
-    <p style="margin:18px 0 0"><a href="index.html">← Volver a la tienda</a></p>
+    <p class="login-return"><a href="index.html">← Volver a la tienda</a></p>
   </section>
 
-  <!-- ===== PANEL ===== -->
+  <!-- PANEL CON PESTANAS PARA ADMINISTRAR LOS DATOS DE LA TIENDA -->
   <div id="vistaPanel" hidden>
     <header class="barra">
-      <h1>⚙️ Panel de administración · Raíces Artesanales</h1>
+      <h1>💻 Panel de administración · Raíces Artesanales</h1>
       <div class="sesion">
         <span id="correoAdmin"></span>
         <a href="index.html">Ver tienda</a>
@@ -224,6 +36,7 @@
       </div>
     </header>
 
+    <!--BOTONES DE LAS SECCIONES DEL PANEL -->
     <nav class="pestanas" role="tablist" aria-label="Secciones">
       <button type="button" role="tab" data-pestana="pedidos">Pedidos <span class="contador" id="cntPedidos" hidden></span></button>
       <button type="button" role="tab" data-pestana="productos">Productos</button>
@@ -236,20 +49,21 @@
     <main id="contenido" aria-live="polite"></main>
   </div>
 
-  <!-- ===== VENTANA DE EDICIÓN ===== -->
+  <!--VENTANA MODAL PARA CREAR Y EDITAR REGISTROS -->
   <dialog id="ventana">
     <form id="formVentana" novalidate></form>
   </dialog>
 
   <div id="aviso" role="status" hidden></div>
 
+  <!-- CARGA LA BIBLIOTECA Y LA CONFIGURACION DE SUPABASE ANTES DEL CODIGO DEL PANEL -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script>
   (() => {
     "use strict";
 
-    /* ================= Utilidades ================= */
+    /* FUNCIONES COMPARTIDAS PARA SELECCIONAR ELEMENTOS FORMATEAR Y MOSTRAR AVISOS */
     const $ = (selector, raiz = document) => raiz.querySelector(selector);
     const esc = valor => String(valor ?? "").replace(/[&<>"']/g, c =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -266,7 +80,7 @@
         : d.toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
     }
 
-    // Las imágenes pueden ser una dirección completa (subidas desde aquí) o un nombre de archivo del sitio
+    // LAS IMAGENES SE CODIFICAN PARA EVITAR PROBLEMAS CON ESPACIOS O CARACTERES ESPECIALES
     function urlImagen(valor) {
       if (!valor) return "";
       if (/^https?:\/\//i.test(valor)) return valor;
@@ -299,7 +113,7 @@
       return error.message || "Error desconocido.";
     }
 
-    /* ================= Conexión ================= */
+    /* CREA EL CLIENTE DE SUPABASE SI LA CONFIGURACION ESTA COMPLETA */
     let sb = null;
     function crearCliente() {
       if (typeof window.supabase === "undefined"
@@ -316,7 +130,7 @@
     let pestanaActual = "pedidos";
     const filtroPedidos = { estado: "todos", texto: "" };
 
-    /* ================= Entrada y salida ================= */
+    /* INICIA Y CIERRA LA SESION DEL ADMINISTRADOR, VERIFICANDO SUS PERMISOS */
     function mostrarLogin(texto = "") {
       $("#vistaPanel").hidden = true;
       $("#vistaLogin").hidden = false;
@@ -368,7 +182,7 @@
       mostrarLogin("Cerraste sesión.");
     });
 
-    /* ================= Carga de datos ================= */
+    /* CONSULTAS Y FUNCIONES PARA CARGAR DATOS DESDE SUPABASE */
     const CONSULTAS = {
       paises: () => sb.from("paises").select("*").order("nombre"),
       artesanos: () => sb.from("artesanos").select("*, paises(nombre)").order("region"),
@@ -399,7 +213,7 @@
       cm.textContent = sinLeer; cm.hidden = sinLeer === 0;
     }
 
-    /* ================= Pestañas ================= */
+    /* CAMBIA DE SECCION Y DIBUJA LA VISTA SELECCIONADA */
     async function abrirPestana(nombre) {
       pestanaActual = nombre;
       document.querySelectorAll("nav.pestanas button").forEach(boton => {
@@ -420,7 +234,7 @@
       $("#contenido").innerHTML = vistas[pestanaActual]();
     }
 
-    /* ================= PEDIDOS ================= */
+    /* MUESTRA PEDIDOS Y PERMITE FILTRARLOS O ACTUALIZAR SU ESTADO */
     function vistaPedidos() {
       const texto = filtroPedidos.texto.trim().toLowerCase();
       const lista = datos.pedidos.filter(p => {
@@ -455,7 +269,7 @@
               <h4>Cliente</h4>
               <div>${esc(u.nombre || "—")}</div>
               <div class="meta">${esc(u.correo || "")}${u.telefono ? " · " + esc(u.telefono) : ""}</div>
-              <h4 style="margin-top:8px">Envío</h4>
+              <h4 class="shipping-heading">Envío</h4>
               <div>${esc(p.direccion_envio || "—")}</div>
             </div>
             <div>
@@ -464,7 +278,7 @@
             </div>
           </div>
           <div class="estado-fila">
-            <label for="est-${esc(p.id)}" style="margin:0">Estado:</label>
+            <label class="state-label" for="est-${esc(p.id)}">Estado:</label>
             <select id="est-${esc(p.id)}" data-selector-estado>${selector}</select>
             <button type="button" class="chico" data-guardar-estado="${esc(p.id)}">Guardar estado</button>
           </div>
@@ -497,7 +311,7 @@
       avisar(`Estado actualizado: ${ESTADOS[nuevo]}`);
     }
 
-    /* ================= PRODUCTOS ================= */
+    /* ADMINISTRA PRODUCTOS, VISIBILIDAD Y EXISTENCIAS */
     const STOCK_BAJO = 5;
     const hayStock = p => Number.isInteger(p.stock);
 
@@ -509,7 +323,7 @@
     }
 
     function controlStock(p) {
-      if (!hayStock(p)) return '<div class="meta" style="margin-top:6px">Falta ejecutar la migración 03 en Supabase para manejar el stock.</div>';
+      if (!hayStock(p)) return '<div class="meta stock-note">Falta ejecutar la migración 03 en Supabase para manejar el stock.</div>';
       return `
         <div class="stock-fila">
           <input type="number" step="1" inputmode="numeric" placeholder="+ piezas" aria-label="Piezas a sumar de ${esc(p.nombre)}" data-stock-input="${esc(p.clave)}">
@@ -524,7 +338,7 @@
           <div>
             <h3>${esc(p.nombre)} <span class="meta">· Clave ${esc(p.clave)}</span></h3>
             <div class="meta">${esc(p.paises?.emoji || "")} ${esc(p.paises?.nombre || "")}${p.artesano ? " · " + esc(p.artesano) : ""}</div>
-            <div style="margin-top:4px"><strong>${dinero(p.precio)}</strong>${p.precio_aproximado ? ' <span class="meta">(aprox.)</span>' : ""}
+            <div class="product-price"><strong>${dinero(p.precio)}</strong>${p.precio_aproximado ? ' <span class="meta">(aprox.)</span>' : ""}
               ${p.activo ? '<span class="etiqueta verde">Visible</span>' : '<span class="etiqueta gris">Desactivado</span>'}
               ${etiquetaStock(p)}</div>
             ${controlStock(p)}
@@ -549,7 +363,7 @@
       const partes = [];
       if (agotados.length) partes.push(`<strong>${agotados.length}</strong> agotado${agotados.length > 1 ? "s" : ""}: ${agotados.map(p => esc(p.nombre)).join(", ")}`);
       if (bajos.length) partes.push(`<strong>${bajos.length}</strong> con pocas piezas: ${bajos.map(p => `${esc(p.nombre)} (${p.stock})`).join(", ")}`);
-      return `<div class="tarjeta" style="margin-bottom:12px">⚠️ ${partes.join(" · ")}</div>`;
+      return `<div class="tarjeta stock-warning">⚠️ ${partes.join(" · ")}</div>`;
     }
 
     async function sumarStock(clave) {
@@ -588,7 +402,7 @@
         <div class="ayuda">JPG, PNG, WebP o GIF. Si es muy grande se reduce sola antes de subirla.</div>
         <div class="vista-previa" id="vistaPrevia" ${actual ? "" : "hidden"}>
           <img id="imgPrevia" src="${esc(urlImagen(actual))}" alt="Vista previa">
-          <label class="check" style="margin:0"><input type="checkbox" name="quitarImagen"> Quitar imagen</label>
+          <label class="check image-remove-check"><input type="checkbox" name="quitarImagen"> Quitar imagen</label>
         </div>`;
     }
 
@@ -680,7 +494,7 @@
       avisar("Producto borrado.");
     }
 
-    /* ================= PAÍSES ================= */
+    /* MUESTRA, CREA, ACTUALIZA Y ELIMINA PAISES */
     function vistaPaises() {
       const filas = datos.paises.map(p => `
         <article class="tarjeta fila-item">
@@ -734,14 +548,14 @@
       avisar("País borrado.");
     }
 
-    /* ================= ARTESANOS ================= */
+    /* MUESTRA, CREA, ACTUALIZA Y ELIMINA ARTESANOS Y COMUNIDADES */
     function vistaArtesanos() {
       const filas = datos.artesanos.map(a => `
         <article class="tarjeta fila-item">
           ${miniatura(a.imagen, "🧶")}
           <div><h3>${esc(a.region)} <span class="meta">· ${esc(a.paises?.nombre || "")}</span></h3>
             <div class="meta">${esc(a.tecnica || "")}</div>
-            ${a.descripcion ? `<div style="font-size:.9rem;margin-top:4px">${esc(a.descripcion)}</div>` : ""}</div>
+            ${a.descripcion ? `<div class="artisan-description">${esc(a.descripcion)}</div>` : ""}</div>
           <div class="acciones">
             <button type="button" class="sec chico" data-editar-artesano="${esc(a.id)}">Editar</button>
             <button type="button" class="peligro chico" data-borrar-artesano="${esc(a.id)}">Borrar</button>
@@ -800,7 +614,7 @@
       avisar("Artesano borrado.");
     }
 
-    /* ================= CLIENTES (solo lectura) ================= */
+    /* MUESTRA LOS DATOS DE CLIENTES EN MODO DE SOLO LECTURA */
     function vistaClientes() {
       const filas = datos.clientes.map(c => {
         const total = Array.isArray(c.pedidos) && c.pedidos[0] ? c.pedidos[0].count : 0;
@@ -818,15 +632,15 @@
         ${filas || '<p class="vacio">Todavía no hay clientes registrados.</p>'}`;
     }
 
-    /* ================= MENSAJES ================= */
+    /* MUESTRA LOS MENSAJES RECIBIDOS Y PERMITE MARCARLOS O ELIMINARLOS */
     function vistaMensajes() {
       const filas = datos.mensajes.map(m => `
         <article class="tarjeta">
           <div class="pedido-cab"><h3>${esc(m.nombre)} ${m.leido ? "" : '<span class="etiqueta naranja">Nuevo</span>'}</h3>
             <span class="meta">${fecha(m.creado_en)}</span></div>
           <div class="meta"><a href="mailto:${esc(m.correo)}">${esc(m.correo)}</a></div>
-          <p style="white-space:pre-wrap;margin:8px 0 10px">${esc(m.mensaje)}</p>
-          <div class="acciones" style="justify-content:flex-start">
+          <p class="contact-message">${esc(m.mensaje)}</p>
+          <div class="acciones message-actions">
             <button type="button" class="sec chico" data-alternar-mensaje="${esc(m.id)}">${m.leido ? "Marcar como no leído" : "Marcar como leído"}</button>
             <button type="button" class="peligro chico" data-borrar-mensaje="${esc(m.id)}">Borrar</button>
           </div>
@@ -851,7 +665,7 @@
       avisar("Mensaje borrado.");
     }
 
-    /* ================= Imágenes (Supabase Storage) ================= */
+    /* VALIDA, REDUCE, SUBE Y ELIMINA IMAGENES EN SUPABASE STORAGE */
     const TIPOS_IMAGEN = ["image/jpeg", "image/png", "image/webp", "image/gif"];
     const LIMITE_BYTES = 5 * 1024 * 1024;
 
@@ -865,7 +679,7 @@
       });
     }
 
-    // Reduce fotos muy grandes (más de 1600 px o 1.5 MB) para que la tienda cargue rápido
+    // REDUCE FOTOS GRANDES PARA QUE LA TIENDA CARGUE MAS RAPIDO
     async function prepararImagen(archivo) {
       if (!TIPOS_IMAGEN.includes(archivo.type)) throw new Error("La imagen debe ser JPG, PNG, WebP o GIF.");
       if (archivo.type === "image/gif") {
@@ -897,10 +711,10 @@
     async function borrarArchivoSiEsNuestro(url) {
       const ruta = rutaDeNuestroAlmacen(url);
       if (!ruta) return;
-      try { await sb.storage.from(BUCKET).remove([ruta]); } catch (e) { /* no es grave */ }
+      try { await sb.storage.from(BUCKET).remove([ruta]); } catch (e) { /* NO ES CRITICO SI NO SE PUEDE ELIMINAR */ }
     }
 
-    // Devuelve el valor que se guardará en la columna "imagen"
+    // DEVUELVE LA URL O EL VALOR QUE SE GUARDARA EN LA COLUMNA "IMAGEN"
     async function resolverImagen(f, carpeta, actual) {
       const archivo = f.archivo.files[0];
       if (archivo) {
@@ -920,7 +734,7 @@
       return actual || null;
     }
 
-    /* ================= Ventana de edición ================= */
+    /* ABRE EL DIALOGO DE EDICION Y GUARDA LOS CAMBIOS DEL FORMULARIO */
     let contextoVentana = null;
     const GUARDADORES = { producto: guardarProducto, pais: guardarPais, artesano: guardarArtesano };
 
@@ -969,7 +783,7 @@
       }
     });
 
-    /* ================= Clics y filtros ================= */
+    /*QUITA LOS EVENTOS DE LOS BOTONES DE LA VISTA ACTUAL */
     $("#contenido").addEventListener("click", evento => {
       const el = evento.target.closest("button");
       if (!el) return;
@@ -1015,7 +829,7 @@
       }
     });
 
-    /* ================= Arranque ================= */
+    /* COMPRUEBA LA CONFIGURACION Y RESTAURA LA SESION DEL ADMINISTRADOR */
     (async () => {
       sb = crearCliente();
       if (!sb) {

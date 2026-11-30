@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+  <!-- CONFIGURACIÓN BÁSICA Y ESTILOS COMPARTIDOS DEL SITIO -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Raices Artesanales v2.5</title>
@@ -8,27 +9,29 @@
 </head>
 <body>
 
-  <!-- BARRA SUPERIOR DE ACCESO -->
+  <!-- MUESTRA EL NOMBRE DEL SITIO Y SU VERSIÓN EN LA PARTE SUPERIOR -->
   <div class="topbar-sesion">
     <div><strong>Raices Artesanales</strong> | Versión 2.5</div>
   </div>
 
-  <!-- PORTADA -->
+  <!-- CONTENIDO PRINCIPAL DE LA PORTADA -->
   <main class="portada-pdf">
     <div class="encabezado-portada">
       <div class="columna-logo">
         <div class="espacio-logo">
+          <!-- SI EL ARCHIVO DEL LOGO NO CARGA, SE OCULTA LA IMAGEN -->
           <img src="logo_cruz.png" alt="Cruz de Raíces Artesanales" onerror="this.style.display='none'">
         </div>
       </div>
       <h1 class="titulo-condensado">Raices Artesanales</h1>
     </div>
-  <!-- BOTONES DE NAVEGACIÓN -->
+  <!-- ENLACES PARA IR A LAS DIFERENTES SECCIONES DE LA TIENDA -->
     <div class="columna-menu">
       <h2 class="titulo-menu-pdf">menu</h2>
       <div class="grid-botones-pdf">
         <a href="catalogo.html" class="btn-pildora">catalogo</a>
         <a href="artesanos.html" class="btn-pildora">artesanos</a>
+        <!-- EL NÚMERO DEL CARRITO SE ACTUALIZA DESDE SCRIPT.JS -->
         <a href="carrito.html" class="btn-pildora">carrito (<span id="contador">0</span>)</a>
         <a href="explora.html" class="btn-pildora">explora</a>
         <a href="pedido.html" class="btn-pildora">pedido</a>
@@ -38,7 +41,9 @@
     </div>
   </main>
 
+  <!-- ESTE CONTENEDOR SE USA PARA MOSTRAR AVISOS TEMPORALES -->
   <div id="toast"></div>
+  <!-- CARGA EL JAVASCRIPT QUE CONTROLA FUNCIONES DE LA PÁGINA -->
   <script src="script.js"></script>
 </body>
 </html>

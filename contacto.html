@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="contacto-page">
+  <!-- MARCA Y ENLACES DE NAVEGACION PRINCIPALES -->
   <div class="header-interno">
     <a href="index.html" class="marca-mini">
       <img src="logo_cruz.png" alt="Cruz estilizada como símbolo de la marca Raíces Artesanales">
@@ -25,6 +26,7 @@
   </div>
 
   <main class="contacto-main">
+    <!-- DATOS PARA CONTACTAR Y FORMULARIO PARA ENVIAR UN MENSAJE -->
     <h1 class="titulo-pagina">Nuestro contacto</h1>
     <p class="contacto-intro">Estamos aquí para ayudarte. Escríbenos o visítanos.</p>
     <div class="contacto-layout">
@@ -36,6 +38,7 @@
         <p>🕒 <strong>Horario:</strong> Lunes a Viernes de 9:00 a.m. a 6:00 p.m.</p>
       </div>
 
+      <!-- LOS CAMPOS OBLIGATORIOS SE VALIDAN ANTES DE ENVIAR EL MENSAJE -->
       <div class="caja-blanca contacto-form-card">
         <h2>Envíanos un mensaje</h2>
         <form id="formContacto" class="form-contacto">
@@ -50,6 +53,7 @@
 
   <div id="toast"></div>
   <footer class="contacto-footer">© 2026 Raices Artesanales v2.5 | León, Guanajuato, México</footer>
+  <!-- CARGA EL SERVICIO DE BASE DE DATOS Y LAS FUNCIONES DEL FORMULARIO -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="script.js"></script>

@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- MARCA Y ENLACES PARA RECORRER LAS SECCIONES DEL SITIO -->
   <div class="header-interno">
     <a href="index.html" class="marca-mini">
       <img src="logo_cruz.png" alt="Logo">
@@ -25,6 +26,7 @@
   </div>
 
   <main class="pedido-main">
+    <!-- EL ESTADO DE BUSQUEDA SE ACTUALIZA AL CONSULTAR EL NUMERO DEL PEDIDO -->
     <h1 class="titulo-pagina">Seguimiento de pedido</h1>
     <p class="pedido-intro">Aquí verás el avance de tu compra más reciente.</p>
     <p id="mensajeBusqueda" class="mensaje-busqueda" role="status" aria-live="polite">
@@ -32,12 +34,14 @@
     </p>
 
     <section id="panelPedido" hidden>
+      <!-- IDENTIFICA EL PEDIDO QUE SE ESTA MOSTRANDO -->
       <p class="pedido-identificacion">
         Pedido <strong id="numeroPedidoTitulo"></strong>
         <span>· Creado el <span id="fechaPedido"></span></span>
       </p>
 
     <div class="caja-blanca">
+      <!-- CADA BOTON REPRESENTA UNA ETAPA DEL ENVIO Y PUEDE MOSTRAR SUS DETALLES -->
       <div class="tracker-barra" id="trackerPedido" role="group" aria-label="Etapas del pedido">
         <button type="button" class="tracker-paso" data-detalle="Recibimos tu pedido y comenzamos a prepararlo." data-ubicacion="Tienda artesanal">
           <span class="circulo-paso" aria-hidden="true">🛒</span>
@@ -76,6 +80,7 @@
         </button>
       </div>
 
+      <!-- JAVASCRIPT ACTUALIZA AQUI EL ESTADO, LA ETAPA Y SU UBICACION -->
       <div class="alerta-exito detalle-estado" role="status" aria-live="polite">
         <strong id="estadoPedido"></strong>
         <span id="etapaConsultada"></span>
@@ -106,6 +111,7 @@
   </main>
 
   <footer>© 2026 Raices Artesanales v2.5</footer>
+  <!-- CARGA LA BIBLIOTECA, LA CONFIGURACION DE SUPABASE Y LA LOGICA DE SEGUIMIENTO -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="script.js"></script>

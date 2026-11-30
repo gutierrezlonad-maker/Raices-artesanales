@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="cuenta-page">
+  <!-- MARCA DEL SITIO Y MENU PARA CAMBIAR DE SECCION -->
   <div class="header-interno">
     <a href="index.html" class="marca-mini">
       <img src="logo_cruz.png" alt="Logo de Raíces Artesanales">
@@ -29,6 +30,7 @@
     <p class="cuenta-intro">Guarda tus datos de envío y consulta tus pedidos.</p>
 
     <section class="cuenta-card">
+      <!-- FORMULARIO PARA ENTRAR A UNA CUENTA YA REGISTRADA -->
       <form id="formAcceso" class="cuenta-form">
         <h2>Iniciar sesión</h2>
         <div class="campo">
@@ -44,6 +46,7 @@
         <p>¿Aún no tienes cuenta? <button id="mostrarRegistro" class="cuenta-enlace" type="button">Crear una cuenta</button></p>
       </form>
 
+      <!-- SOLICITA UN ENLACE PARA RESTABLECER LA CONTRASENA -->
       <form id="formRecuperar" class="cuenta-form" hidden>
         <h2>Recuperar contraseña</h2>
         <p class="cuenta-ayuda">Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.</p>
@@ -55,6 +58,7 @@
         <p><button id="volverAcceso" class="cuenta-enlace" type="button">Volver a iniciar sesión</button></p>
       </form>
 
+      <!-- FORMULARIO PARA GUARDAR LA NUEVA CONTRASENA -->
       <form id="formNuevaClave" class="cuenta-form" hidden>
         <h2>Crea tu contraseña nueva</h2>
         <div class="campo">
@@ -68,6 +72,7 @@
         <button type="submit" class="btn-primario">Guardar contraseña</button>
       </form>
 
+      <!-- REGISTRO DE UNA CUENTA Y SUS DATOS DE ENVIO -->
       <form id="formRegistro" class="cuenta-form" hidden>
         <h2>Crear cuenta</h2>
         <div class="cuenta-campos">
@@ -112,6 +117,7 @@
         <p>¿Ya tienes cuenta? <button id="mostrarAcceso" class="cuenta-enlace" type="button">Inicia sesión</button></p>
       </form>
 
+      <!-- JAVASCRIPT MUESTRA AQUI LOS DATOS Y PEDIDOS DE LA CUENTA ACTIVA -->
       <section id="panelCuenta" class="cuenta-panel" hidden>
         <h2>Hola, <span id="cuentaNombre"></span></h2>
         <p><strong>Correo:</strong> <span id="cuentaCorreo"></span></p>
@@ -128,6 +134,7 @@
   </main>
 
   <footer class="contacto-footer">© 2026 Raíces Artesanales | León, Guanajuato, México</footer>
+  <!-- CARGA SUPABASE, SU CONFIGURACION Y LAS FUNCIONES DE CUENTA -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="script.js"></script>

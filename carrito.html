@@ -7,8 +7,9 @@
   <title>Carrito de Compras - Raices Artesanales</title>
   <link rel="stylesheet" href="styles.css">
 </head>
-<!-- --- ENCABEZADO DE LA PAGINA --- -->
+<!--ENCABEZADO DE LA PAGINA-->
 <body class="carrito-page">
+  <!-- MARCA Y NAVEGACION PRINCIPAL; EL CONTADOR SE ACTUALIZA CON JAVASCRIPT -->
   <div class="header-interno">
     <a href="index.html" class="marca-mini">
       <img src="logo_cruz.png" alt="Cruz de Raíces Artesanales">
@@ -26,13 +27,16 @@
     </nav>
   </div>
   <main class="carrito-main">
+    <!-- TITULO Y EXPLICACION DEL CARRITO -->
     <div class="carrito-encabezado">
       <h1 class="titulo-pagina">🛒 Tu carrito</h1>
       <p>Revisa tus piezas artesanales antes de finalizar la compra</p>
     </div>
-    <!-- --- CONTENIDO DE LA PAGINA --- -->
+    <!-- CONTENIDO DE LA PAGINA -->
     <section class="carrito-caja">
+      <!-- JAVASCRIPT INSERTA AQUI LOS PRODUCTOS GUARDADOS -->
       <div id="listaCarrito"></div>
+      <!-- MUESTRA EL TOTAL Y PERMITE VACIAR O FINALIZAR LA COMPRA -->
       <div class="carrito-resumen">
         <h2 id="total" class="carrito-total">Total a pagar: $0</h2>
         <div class="carrito-acciones">
@@ -42,7 +46,8 @@
       </div>
     </section>
   </main>
-<!-- --- PIE DE PAGINA --- -->
+<!--PIE DE PAGINA -->
+  <!-- CARGA LAS FUNCIONES DEL CARRITO Y DIBUJA SUS PRODUCTOS AL ABRIR LA PAGINA -->
   <script src="script.js"></script>
   <script>mostrarCarrito();</script>
   <footer class="carrito-footer">© 2026 Raices Artesanales v2.5</footer>

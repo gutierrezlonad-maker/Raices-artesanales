@@ -8,8 +8,9 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 
-<!-- --- ENCABEZADO DE LA PAGINA --- -->
+<!--ENCABEZADO DE LA PAGINA -->
 <body>
+  <!-- BARRA SUPERIOR CON ACCESOS DE USUARIO Y ADMINISTRACION -->
   <div class="topbar-sesion">
     <div>🌎 <strong>Raices Artesanales v2.5</strong></div>
     <div class="topbar-links">
@@ -18,7 +19,7 @@
       <span id="infoUsuarioTop"></span>
     </div>
   </div>
-<!-- ENCABEZADO CON EL MENU -->
+  <!-- EL MENU PRINCIPAL CON EL CATALOGO ACTIVO-->
   <div class="header-interno">
     <a href="index.html" class="marca-mini">
       <img src="logo_cruz.png" alt="Logo" onerror="this.style.display='none'">
@@ -35,10 +36,10 @@
       <a href="cuenta.html">mi cuenta</a>
     </nav>
   </div>
-<!-- --- CONTENIDO DE LA PAGINA --- -->
+<!-- CONTENIDO DE LA PAGINA -->
   <main>
     <h1 class="titulo-pagina">Catalogo</h1>
-    <!-- BARRA DE NAVEGACION DE PRODUCTOS -->
+    <!-- PERMITE BUSCAR PRODUCTOS POR TEXTO O FILTRARLOS POR PAIS -->
     <div class="filtros-barra">
       <input type="search" id="busqueda" placeholder="🔍 Buscar artesanía..." oninput="filtrarTodo()" aria-label="Buscar productos por nombre, país, artesano o descripción">
       <select id="filtroPais" onchange="filtrarTodo()">
@@ -52,7 +53,7 @@
       </select>
     </div>
     <p id="sinResultados" class="sin-resultados" role="status" hidden>No encontramos productos con esa búsqueda. Prueba con otro nombre o país.</p>
-<!-- CATALOGO (PRODUCTOS)-->
+<!-- CADA TARJETA INCLUYE LA INFORMACION DEL PRODUCTO Y UNA ACCION PARA AGREGARLO -->
     <div class="galeria-catalogo" id="contenedorGaleria">
 
       <!-- 1. SOMBRERO VUELTIAO -->
@@ -252,6 +253,7 @@
 
   <div id="toast"></div>
   <footer>© 2026 Raices Artesanales v2.5 | raices.artesanales08@gmail.com</footer>
+  <!-- CARGA SUPABASE Y LAS FUNCIONES DEL CATALOGO Y DEL CARRITO -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="script.js"></script>
