@@ -102,15 +102,12 @@ function marcarStockEnTarjeta(tarjeta) {
     if (boton) {
       boton.disabled = true;
       boton.textContent = "Agotado";
-      boton.style.opacity = "0.55";
-      boton.style.cursor = "not-allowed";
-    }
+          }
   }
   if (piezas <= STOCK_POCAS_PIEZAS && precio) {
     const aviso = document.createElement("span");
-    aviso.className = "aviso-stock";
+    aviso.className = piezas <= 0 ? "aviso-stock agotado" : "aviso-stock";
     aviso.textContent = piezas <= 0 ? "Agotado por el momento" : `¡Quedan solo ${piezas}!`;
-    aviso.style.cssText = `display:block;font-weight:700;margin:4px 0;color:${piezas <= 0 ? "#a12626" : "#b45309"}`;
     precio.insertAdjacentElement("afterend", aviso);
   }
 }
@@ -208,7 +205,7 @@ function mostrarCarrito() {
   if (totalElemento) {
     if (carrito.length >= 3) {
       const descuento = Math.round(total * 0.10);
-      totalElemento.innerHTML = `Subtotal: $${total} — <span style="color:var(--secundario)">Descuento 10% (-$${descuento})</span><br>Total Final: $${total - descuento}`;
+      totalElemento.innerHTML = `Subtotal: $${total} — <span class="descuento-total">Descuento 10% (-$${descuento})</span><br>Total Final: $${total - descuento}`;
     } else {
       totalElemento.innerHTML = `Total a pagar: $${total}`;
     }
@@ -453,7 +450,7 @@ async function obtenerCuentaActiva() {
 
   const { data, error } = await sb
     .from("usuarios")
-    .select("id, nombre, correo, telefono, direccion, ciudad, codigo_postal")
+    .select("*")
     .eq("id", usuario.id)
     .maybeSingle();
   if (error || !data) return null;
@@ -465,6 +462,8 @@ async function obtenerCuentaActiva() {
     telefono: data.telefono || "",
     direccion: data.direccion || "",
     ciudad: data.ciudad || "",
+    estado: data.estado || "",
+    pais: data.pais || "",
     codigoPostal: data.codigo_postal || ""
   };
 }
@@ -496,7 +495,9 @@ function inicializarCuenta() {
   const formularioRegistro = document.getElementById("formRegistro");
   const formularioAcceso = document.getElementById("formAcceso");
   const panelCuenta = document.getElementById("panelCuenta");
-  if (!formularioRegistro || !formularioAcceso || !panelCuenta) return;
+  const formularioRecuperar = document.getElementById("formRecuperar");
+  const formularioNuevaClave = document.getElementById("formNuevaClave");
+  if (!formularioRegistro || !formularioAcceso || !panelCuenta || !formularioRecuperar || !formularioNuevaClave) return;
 
   const mensaje = document.getElementById("mensajeCuenta");
   const mostrarMensaje = texto => {
@@ -505,11 +506,13 @@ function inicializarCuenta() {
   const mostrarPanel = async cuenta => {
     formularioAcceso.hidden = true;
     formularioRegistro.hidden = true;
+    formularioRecuperar.hidden = true;
+    formularioNuevaClave.hidden = true;
     panelCuenta.hidden = false;
     document.getElementById("cuentaNombre").textContent = cuenta.nombre;
     document.getElementById("cuentaCorreo").textContent = cuenta.correo;
     document.getElementById("cuentaDireccion").textContent = cuenta.direccion
-      ? `${cuenta.direccion}, ${cuenta.ciudad}, C.P. ${cuenta.codigoPostal}`
+      ? [cuenta.direccion, cuenta.ciudad, cuenta.estado, cuenta.pais, cuenta.codigoPostal ? `C.P. ${cuenta.codigoPostal}` : ""].filter(Boolean).join(", ")
       : "Todavía no has guardado una dirección.";
 
     // Botón al panel: solo aparece si la cuenta está en la tabla admins (la base de datos lo confirma)
@@ -577,15 +580,84 @@ function inicializarCuenta() {
     });
   };
   const mostrarFormulario = tipo => {
-    const registroActivo = tipo === "registro";
-    formularioAcceso.hidden = registroActivo;
-    formularioRegistro.hidden = !registroActivo;
+    formularioAcceso.hidden = tipo !== "acceso";
+    formularioRegistro.hidden = tipo !== "registro";
+    formularioRecuperar.hidden = tipo !== "recuperar";
+    formularioNuevaClave.hidden = tipo !== "nuevaClave";
     panelCuenta.hidden = true;
     mostrarMensaje("");
   };
 
   document.getElementById("mostrarRegistro").addEventListener("click", () => mostrarFormulario("registro"));
   document.getElementById("mostrarAcceso").addEventListener("click", () => mostrarFormulario("acceso"));
+  document.getElementById("mostrarRecuperar").addEventListener("click", () => {
+    const correoEscrito = document.getElementById("correoAcceso").value.trim();
+    mostrarFormulario("recuperar");
+    if (correoEscrito) document.getElementById("correoRecuperar").value = correoEscrito;
+  });
+  document.getElementById("volverAcceso").addEventListener("click", () => mostrarFormulario("acceso"));
+
+  /* Recuperar contraseña: se manda un enlace al correo (lo envía Supabase) */
+  formularioRecuperar.addEventListener("submit", async event => {
+    event.preventDefault();
+    const sb = obtenerSupabase();
+    if (!sb) {
+      mostrarMensaje(MENSAJE_SIN_CONFIGURAR);
+      return;
+    }
+    const boton = formularioRecuperar.querySelector("button[type='submit']");
+    const correo = String(new FormData(formularioRecuperar).get("correo")).trim().toLowerCase();
+    boton.disabled = true;
+    const { error } = await sb.auth.resetPasswordForEmail(correo, {
+      redirectTo: new URL("cuenta.html", window.location.href).href
+    });
+    boton.disabled = false;
+    if (error) {
+      mostrarMensaje(/rate|limit|seconds|too many/i.test(error.message)
+        ? "Pediste demasiados enlaces seguidos. Espera unos minutos e inténtalo de nuevo."
+        : "No pudimos enviar el correo. Inténtalo de nuevo en unos minutos.");
+      return;
+    }
+    // Mismo mensaje exista o no la cuenta, para no revelar qué correos están registrados
+    mostrarMensaje("Si ese correo tiene una cuenta, te enviamos un enlace para crear una contraseña nueva. Revisa también la carpeta de spam.");
+  });
+
+  /* Contraseña nueva: se llega aquí desde el enlace del correo */
+  formularioNuevaClave.addEventListener("submit", async event => {
+    event.preventDefault();
+    const sb = obtenerSupabase();
+    if (!sb) {
+      mostrarMensaje(MENSAJE_SIN_CONFIGURAR);
+      return;
+    }
+    const datos = new FormData(formularioNuevaClave);
+    const clave = String(datos.get("clave"));
+    if (clave !== String(datos.get("repetir"))) {
+      mostrarErrorValidacion(document.getElementById("repetirClave"), "Las contraseñas no coinciden.");
+      mostrarMensaje("Las contraseñas no coinciden.");
+      return;
+    }
+    const boton = formularioNuevaClave.querySelector("button[type='submit']");
+    boton.disabled = true;
+    const { error } = await sb.auth.updateUser({ password: clave });
+    boton.disabled = false;
+    if (error) {
+      if (/same|different|igual/i.test(error.message)) {
+        mostrarMensaje("Elige una contraseña distinta a la anterior.");
+      } else if (/session|jwt|expired|missing/i.test(error.message)) {
+        mostrarFormulario("recuperar");
+        mostrarMensaje("El enlace venció. Escribe tu correo para recibir uno nuevo.");
+      } else {
+        mostrarMensaje(`No pudimos guardar la contraseña: ${error.message}`);
+      }
+      return;
+    }
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    formularioNuevaClave.reset();
+    const cuenta = await obtenerCuentaActiva();
+    if (cuenta) await mostrarPanel(cuenta);
+    mostrarMensaje("Contraseña actualizada. Ya puedes usarla para iniciar sesión.");
+  });
   document.getElementById("cerrarSesion").addEventListener("click", async () => {
     const sb = obtenerSupabase();
     if (sb) await sb.auth.signOut();
@@ -621,6 +693,8 @@ function inicializarCuenta() {
           telefono: String(datos.get("telefono")).trim(),
           direccion: String(datos.get("direccion")).trim(),
           ciudad: String(datos.get("ciudad")).trim(),
+          estado: String(datos.get("estado")).trim(),
+          pais: String(datos.get("pais")).trim(),
           codigo_postal: String(datos.get("codigoPostal")).trim()
         }
       }
@@ -685,11 +759,37 @@ function inicializarCuenta() {
   });
 
   (async () => {
-    if (!obtenerSupabase()) {
+    const sbInicio = obtenerSupabase();
+    if (!sbInicio) {
       mostrarFormulario("acceso");
       mostrarMensaje(MENSAJE_SIN_CONFIGURAR);
       return;
     }
+
+    // Llegada desde el enlace de recuperación del correo
+    if (typeof sbInicio.auth.onAuthStateChange === "function") {
+      sbInicio.auth.onAuthStateChange(evento => {
+        if (evento === "PASSWORD_RECOVERY") mostrarFormulario("nuevaClave");
+      });
+    }
+    const hash = window.location.hash || "";
+    if (/(^#|&)error(_code)?=/.test(hash)) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      mostrarFormulario("recuperar");
+      mostrarMensaje("El enlace venció o ya se usó. Escribe tu correo para recibir uno nuevo.");
+      return;
+    }
+    if (/(^#|&)type=recovery/.test(hash)) {
+      const { data: sesionRecuperacion } = await sbInicio.auth.getSession();
+      if (sesionRecuperacion?.session) {
+        mostrarFormulario("nuevaClave");
+      } else {
+        mostrarFormulario("recuperar");
+        mostrarMensaje("No pudimos validar el enlace. Escribe tu correo para recibir uno nuevo.");
+      }
+      return;
+    }
+
     const cuentaActiva = await obtenerCuentaActiva();
     if (cuentaActiva) {
       await mostrarPanel(cuentaActiva);
@@ -721,6 +821,8 @@ async function precargarDatosEnvio() {
     telefono: cuenta.telefono,
     direccion: cuenta.direccion,
     ciudad: cuenta.ciudad,
+    estado: cuenta.estado,
+    pais: cuenta.pais || "México",
     codigoPostal: cuenta.codigoPostal
   };
   Object.entries(valores).forEach(([id, valor]) => {
@@ -1009,9 +1111,11 @@ function inicializarFormularioCompra() {
       telefono: document.getElementById("telefono").value.trim(),
       direccion: document.getElementById("direccion").value.trim(),
       ciudad: document.getElementById("ciudad").value.trim(),
+      estado: document.getElementById("estado").value.trim(),
+      pais: document.getElementById("pais").value.trim(),
       codigoPostal: document.getElementById("codigoPostal").value.trim()
     };
-    const direccionEnvio = `${cliente.nombre}, ${cliente.direccion}, ${cliente.ciudad}, C.P. ${cliente.codigoPostal}, Tel. ${cliente.telefono}`;
+    const direccionEnvio = `${cliente.nombre}, ${cliente.direccion}, ${cliente.ciudad}, ${cliente.estado}, ${cliente.pais}, C.P. ${cliente.codigoPostal}, Tel. ${cliente.telefono}`;
 
     // El precio y el descuento los calcula la base de datos, no el navegador.
     // Los datos de tarjeta de esta demostración nunca se envían ni se guardan.
@@ -1031,6 +1135,8 @@ function inicializarFormularioCompra() {
       telefono: cliente.telefono,
       direccion: cliente.direccion,
       ciudad: cliente.ciudad,
+      estado: cliente.estado,
+      pais: cliente.pais,
       codigo_postal: cliente.codigoPostal
     }).eq("id", cuenta.id);
 
@@ -1058,6 +1164,28 @@ function inicializarFormularioCompra() {
   });
 }
 
+/* CORREO DE LA TIENDA: cada mensaje de contacto también le llega aquí (servicio FormSubmit) */
+const CORREO_TIENDA = "raices.artesanales08@gmail.com";
+
+async function avisarPorCorreo(mensaje) {
+  try {
+    await fetch(`https://formsubmit.co/ajax/${CORREO_TIENDA}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        _subject: `Nuevo mensaje de contacto de ${mensaje.nombre}`,
+        _template: "table",
+        _captcha: "false",
+        Nombre: mensaje.nombre,
+        email: mensaje.correo,
+        Mensaje: mensaje.mensaje
+      })
+    });
+  } catch (error) {
+    // Sin conexión o bloqueado: no se avisa al cliente, el mensaje ya está guardado
+  }
+}
+
 /* FORMULARIO DE CONTACTO (contacto.html) */
 function inicializarFormularioContacto() {
   const formulario = document.getElementById("formContacto");
@@ -1074,20 +1202,28 @@ function inicializarFormularioContacto() {
     const boton = formulario.querySelector("button[type='submit']");
     const datos = new FormData(formulario);
     boton.disabled = true;
-    const { error } = await sb.from("mensajes_contacto").insert({
+    const mensajeNuevo = {
       nombre: String(datos.get("nombre")).trim(),
       correo: String(datos.get("correo")).trim(),
       mensaje: String(datos.get("mensaje")).trim()
-    });
+    };
+    const { error } = await sb.from("mensajes_contacto").insert(mensajeNuevo);
     boton.disabled = false;
 
     if (error) {
       mostrarToast("❌ No pudimos enviar tu mensaje. Inténtalo de nuevo.");
       return;
     }
+    // Copia por correo a la tienda. Si falla, el mensaje ya quedó guardado en la base de datos.
+    avisarPorCorreo(mensajeNuevo);
     mostrarToast("✅ Mensaje enviado. Te responderemos pronto.");
     formulario.reset();
   });
+}
+
+/* Si el enlace del correo cae en otra página (por ejemplo, el inicio), se lleva a "Mi cuenta" */
+if (/(^#|&)type=recovery/.test(window.location.hash) && !/cuenta\.html$/.test(window.location.pathname)) {
+  window.location.replace(new URL("cuenta.html", window.location.href).href + window.location.hash);
 }
 
 /* INICIALIZACIÓN */

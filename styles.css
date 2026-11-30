@@ -3248,3 +3248,11 @@ nav.pestanas button[aria-selected=true] { background: var(--azul); color: #fff; 
   .fila-item .acciones { grid-column: 1 / -1; justify-content: flex-start; }
   .pedido-cuerpo, .dos-col { grid-template-columns: 1fr; }
 }
+
+/* ===== Catálogo y carrito: estilos que estaban sueltos en el HTML y el JS ===== */
+#linkCMS { display: none; }
+.producto-card button { width: 100%; }
+.producto-card button:disabled { opacity: .55; cursor: not-allowed; }
+.aviso-stock { display: block; font-weight: 700; margin: 4px 0; color: #b45309; }
+.aviso-stock.agotado { color: #a12626; }
+.descuento-total { color: var(--orange); }
