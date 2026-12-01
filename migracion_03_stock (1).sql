@@ -1,15 +1,8 @@
 -- =====================================================================
 -- Raíces Artesanales - Migración 03: inventario (stock)
--- Ejecútalo DESPUÉS de las migraciones 01 y 02.
--- Supabase > SQL Editor > New query > pegar todo > Run
--- Se puede ejecutar más de una vez sin duplicar nada ni reiniciar el stock.
--- Supabase puede avisar de "destructive operations" por los DROP: es normal.
--- =====================================================================
-
 -- ---------------------------------------------------------------------
 -- 1. COLUMNA stock
---    Los productos que ya existen empiezan con 10 piezas (luego las
---    cambias desde el panel). Los productos nuevos empiezan en 0 y tú
+--    Los productos que ya existen empiezan con 10 piezas. Los productos nuevos empiezan en 0 y tú
 --    escribes cuántas hay al crearlos.
 -- ---------------------------------------------------------------------
 alter table public.productos add column if not exists stock integer not null default 10;
