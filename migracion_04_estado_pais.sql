@@ -1,11 +1,5 @@
 -- =====================================================================
 -- Raíces Artesanales - Migración 04: estado y país de los clientes
--- Ejecútalo ANTES de subir los archivos nuevos a GitHub.
--- Supabase > SQL Editor > New query > pegar todo > Run
--- Se puede ejecutar más de una vez sin duplicar nada.
--- Supabase puede avisar de "destructive operations" por el DROP: es normal.
--- =====================================================================
-
 -- 1. Columnas nuevas (los clientes que ya existen quedan vacíos y las
 --    llenan en su próxima compra o al crear una cuenta nueva)
 alter table public.usuarios add column if not exists estado text;
