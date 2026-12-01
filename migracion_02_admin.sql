@@ -1,13 +1,7 @@
 -- =====================================================================
 -- Raíces Artesanales - Migración 02: panel de administración
--- Ejecútalo DESPUÉS de schema_raices_artesanales.sql y migracion_01_conexion.sql
--- Supabase > SQL Editor > New query > pegar todo > Run
--- Se puede ejecutar más de una vez sin duplicar nada.
--- Supabase puede avisar de "destructive operations" por los DROP: es normal.
--- =====================================================================
-
 -- ---------------------------------------------------------------------
--- 1. Imagen para países y artesanos (los productos ya tenían)
+-- 1. Imagen para países y artesanos
 -- ---------------------------------------------------------------------
 alter table public.paises    add column if not exists imagen text;
 alter table public.artesanos add column if not exists imagen text;
@@ -38,7 +32,7 @@ revoke all on function public.es_admin() from public;
 grant execute on function public.es_admin() to anon, authenticated;
 
 -- ---------------------------------------------------------------------
--- 3. PERMISOS BÁSICOS (por si tu proyecto no los da automáticamente)
+-- 3. PERMISOS BÁSICOS 
 --    Las reglas de seguridad (RLS) de abajo son las que deciden quién
 --    puede ver o cambiar cada fila.
 -- ---------------------------------------------------------------------
@@ -139,15 +133,3 @@ create policy "imagenes_admin_cambiar" on storage.objects
 drop policy if exists "imagenes_admin_borrar" on storage.objects;
 create policy "imagenes_admin_borrar" on storage.objects
   for delete to authenticated using (bucket_id = 'imagenes' and public.es_admin());
-
--- =====================================================================
--- ÚLTIMO PASO (hazlo por separado, en una consulta nueva):
--- convierte TU cuenta en administradora. Cambia el correo por el tuyo.
--- La cuenta debe existir ya (créala en tu tienda, en "Mi cuenta").
---
---   insert into public.admins (user_id)
---   select id from auth.users where email = 'tu-correo@gmail.com'
---   on conflict do nothing;
---
--- Debe decir "Success. 1 row affected" (si dice 0 filas, el correo no existe).
--- =====================================================================
